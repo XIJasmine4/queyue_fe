@@ -5,17 +5,33 @@ import AppLayout from "@/components/layout/AppLayout";
 import PageHeader from "@/components/layout/PageHeader";
 import Avatar from "@/components/common/Avatar";
 import { userService } from "@/services/userService";
-import { uploadService } from "@/services/uploadService";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
-import { CameraIcon } from "@/components/icons/Icon";
+import { AddIcon, CameraIcon, CloseIcon } from "@/components/icons/Icon";
 import styles from "./EditProfilePage.module.css";
 
 const genderOptions = [
   { label: "保密", value: "" },
-  { label: "男", value: "true" },
-  { label: "女", value: "false" }
+  { label: "男", value: "男" },
+  { label: "女", value: "女" }
 ];
+
+const parseTags = (value?: string | null) => {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) {
+      return parsed.filter(item => typeof item === "string").map(item => item.trim()).filter(Boolean);
+    }
+  } catch {
+  }
+  return value.split(",").map(item => item.trim()).filter(Boolean);
+};
+
+const daysInMonth = (year: string, month: string) => {
+  if (!year || !month) return 31;
+  return new Date(Number(year), Number(month), 0).getDate();
+};
 
 const EditProfilePage = () => {
   const navigate = useNavigate();
@@ -24,12 +40,15 @@ const EditProfilePage = () => {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [icon, setIcon] = useState("");
+  const [avatar, setAvatar] = useState("");
   const [nickName, setNickName] = useState("");
-  const [city, setCity] = useState("");
   const [introduce, setIntroduce] = useState("");
+  const [school, setSchool] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [gender, setGender] = useState("");
-  const [birthday, setBirthday] = useState("");
+  const [birthdayYear, setBirthdayYear] = useState("");
+  const [birthdayMonth, setBirthdayMonth] = useState("");
+  const [birthdayDay, setBirthdayDay] = useState("");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -41,17 +60,22 @@ const EditProfilePage = () => {
 
   useEffect(() => {
     if (!user) return;
-    setIcon(user.icon || "");
+    setAvatar(user.avatar || "");
     setNickName(user.nickName || "");
     let cancelled = false;
     userService
       .info(user.id)
       .then(data => {
         if (cancelled || !data) return;
-        setCity(data.city || "");
-        setIntroduce(data.introduce || "");
-        setGender(data.gender === null || data.gender === undefined ? "" : String(data.gender));
-        setBirthday(data.birthday || "");
+        setIntroduce(data.bio || "");
+        setSchool(data.school || "");
+        setTags(parseTags(data.tagsJson));
+        setGender(data.gender || "");
+        const birthday = data.birthday || "";
+        const [year = "", month = "", day = ""] = birthday.split("-");
+        setBirthdayYear(year);
+        setBirthdayMonth(month ? String(Number(month)) : "");
+        setBirthdayDay(day ? String(Number(day)) : "");
       })
       .catch(() => undefined);
     return () => {
@@ -68,14 +92,39 @@ const EditProfilePage = () => {
     fileInputRef.current?.click();
   };
 
+  const handleAddTag = () => {
+    setTags(current => current.some(tag => !tag.trim()) ? current : [...current, ""]);
+  };
+
+  const handleTagChange = (index: number, value: string) => {
+    setTags(current => current.map((tag, tagIndex) => tagIndex === index ? value : tag));
+  };
+
+  const handleRemoveTag = (index: number) => {
+    setTags(current => current.filter((_, tagIndex) => tagIndex !== index));
+  };
+
+  const handleBirthdayYearChange = (value: string) => {
+    setBirthdayYear(value);
+    const maxDay = daysInMonth(value, birthdayMonth);
+    if (birthdayDay && Number(birthdayDay) > maxDay) setBirthdayDay(String(maxDay));
+  };
+
+  const handleBirthdayMonthChange = (value: string) => {
+    setBirthdayMonth(value);
+    const maxDay = daysInMonth(birthdayYear, value);
+    if (birthdayDay && Number(birthdayDay) > maxDay) setBirthdayDay(String(maxDay));
+  };
+
   const handleAvatarSelected = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     setUploading(true);
     try {
-      const path = await uploadService.uploadBlog(file);
-      setIcon(`/imgs${path}`);
-      toast.success("头像上传成功，保存后生效");
+      const updatedUser = await userService.uploadAvatar(file);
+      setAvatar(updatedUser.avatar || "");
+      await refreshUser();
+      toast.success("头像更新成功");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "头像上传失败");
     } finally {
@@ -90,15 +139,24 @@ const EditProfilePage = () => {
       toast.error("昵称不能为空");
       return;
     }
+    const birthdayParts = [birthdayYear, birthdayMonth, birthdayDay];
+    if (birthdayParts.some(Boolean) && birthdayParts.some(value => !value)) {
+      toast.error("请选择完整的生日");
+      return;
+    }
+    const birthday = birthdayParts.every(Boolean)
+      ? `${birthdayYear}-${birthdayMonth.padStart(2, "0")}-${birthdayDay.padStart(2, "0")}`
+      : undefined;
     setSaving(true);
     try {
-      // 用户详情（UserInfo）更新：PUT /user-info（与后端约定的接口）
       await userService.updateInfo({
-        userId: user.id,
-        city: city.trim(),
-        introduce: introduce.trim(),
-        gender: gender === "" ? undefined : gender === "true",
-        birthday: birthday || undefined
+        id: user.id,
+        nickName: nickName.trim(),
+        bio: introduce.trim(),
+        school: school.trim(),
+        tagsJson: JSON.stringify(tags.map(tag => tag.trim()).filter(Boolean)),
+        gender: gender || undefined,
+        birthday
       });
       await refreshUser();
       toast.success("保存成功");
@@ -128,7 +186,7 @@ const EditProfilePage = () => {
         <div className={styles.avatarRow}>
           <span className={styles.label}>头像</span>
           <button type="button" className={styles.avatarBtn} onClick={handleAvatarClick} disabled={uploading}>
-            <Avatar src={icon} name={nickName} size={72} />
+            <Avatar src={avatar} name={nickName} size={72} />
             <span className={styles.avatarMask}>
               <CameraIcon size={18} />
             </span>
@@ -190,26 +248,86 @@ const EditProfilePage = () => {
         <div className={styles.divider} />
 
         <div className={styles.field}>
-          <span className={styles.label}>城市</span>
+          <span className={styles.label}>学校</span>
           <input
             className={styles.input}
-            value={city}
-            onChange={event => setCity(event.target.value)}
-            placeholder="你所在的城市"
-            maxLength={20}
+            value={school}
+            onChange={event => setSchool(event.target.value)}
+            placeholder="你就读或毕业的学校"
+            maxLength={128}
           />
         </div>
 
         <div className={styles.divider} />
 
         <div className={styles.field}>
+          <span className={styles.label}>添加标签</span>
+          <div className={styles.tagsEditor}>
+            <div className={styles.tagsList}>
+              {tags.map((tag, index) => (
+                <div key={`${index}-${tag}`} className={styles.tagBox}>
+                  <input
+                    className={styles.tagInput}
+                    value={tag}
+                    onChange={event => handleTagChange(index, event.target.value)}
+                    placeholder="填写标签"
+                    maxLength={20}
+                    autoFocus={!tag}
+                  />
+                  <button
+                    type="button"
+                    className={styles.removeTag}
+                    onClick={() => handleRemoveTag(index)}
+                    aria-label="删除标签"
+                  >
+                    <CloseIcon size={14} />
+                  </button>
+                </div>
+              ))}
+              <button type="button" className={styles.addTag} onClick={handleAddTag} aria-label="添加标签">
+                <AddIcon size={18} />
+              </button>
+            </div>
+            <span className={styles.tagsHint}>点击加号添加标签</span>
+          </div>
+        </div>
+
+        <div className={styles.divider} />
+
+        <div className={styles.field}>
           <span className={styles.label}>生日</span>
-          <input
-            className={styles.input}
-            type="date"
-            value={birthday}
-            onChange={event => setBirthday(event.target.value)}
-          />
+          <div className={styles.birthdayPicker}>
+            <select
+              className={styles.select}
+              value={birthdayYear}
+              onChange={event => handleBirthdayYearChange(event.target.value)}
+            >
+              <option value="">年</option>
+              {Array.from({ length: new Date().getFullYear() - 1899 }, (_, index) => new Date().getFullYear() - index).map(year => (
+                <option key={year} value={year}>{year}年</option>
+              ))}
+            </select>
+            <select
+              className={styles.select}
+              value={birthdayMonth}
+              onChange={event => handleBirthdayMonthChange(event.target.value)}
+            >
+              <option value="">月</option>
+              {Array.from({ length: 12 }, (_, index) => index + 1).map(month => (
+                <option key={month} value={month}>{month}月</option>
+              ))}
+            </select>
+            <select
+              className={styles.select}
+              value={birthdayDay}
+              onChange={event => setBirthdayDay(event.target.value)}
+            >
+              <option value="">日</option>
+              {Array.from({ length: daysInMonth(birthdayYear, birthdayMonth) }, (_, index) => index + 1).map(day => (
+                <option key={day} value={day}>{day}日</option>
+              ))}
+            </select>
+          </div>
         </div>
       </section>
     </AppLayout>

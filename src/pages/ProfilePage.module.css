@@ -3,7 +3,7 @@
   padding: 24px 26px;
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 10px 26px rgba(77, 61, 45, 0.06);
+  box-shadow: 0 10px 26px rgba(69, 104, 59, 0.06);
 }
 
 .profileTop {
@@ -40,50 +40,89 @@
   line-height: 1.7;
 }
 
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.more {
+  position: relative;
+  flex: none;
+  z-index: 20;
 }
 
-.editBtn,
-.logoutBtn {
+.moreButton {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 18px;
-  border-radius: 999px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid rgba(165, 223, 135, 0.3);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--color-text-strong);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.editBtn {
-  border: none;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
-  color: #fff;
-  box-shadow: 0 10px 22px rgba(154, 97, 54, 0.26);
+.moreButton:hover,
+.moreButton[aria-expanded="true"] {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
 }
 
-.editBtn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 14px 28px rgba(154, 97, 54, 0.32);
-}
-
-.logoutBtn {
-  border: 1px solid rgba(154, 97, 54, 0.3);
+.morePanel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 188px;
+  max-width: calc(100vw - 40px);
+  padding: 7px;
+  border: 1px solid rgba(165, 223, 135, 0.25);
+  border-radius: 16px;
   background: #fff;
-  color: var(--color-text-muted);
+  box-shadow: 0 12px 36px rgba(49, 85, 44, 0.14);
 }
 
-.logoutBtn:hover:not(:disabled) {
+.moreItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-strong);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.moreItem:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+
+.moreButton:focus-visible,
+.moreItem:focus-visible {
+  outline: 2px solid var(--color-primary-strong);
+  outline-offset: 2px;
+}
+
+.moreDivider {
+  height: 1px;
+  margin: 5px 8px;
+  background: var(--color-divider);
+}
+
+.logoutItem {
   color: var(--color-danger);
-  border-color: rgba(255, 107, 107, 0.4);
 }
 
-.logoutBtn:disabled {
+.logoutItem:hover:not(:disabled) {
+  background: rgba(255, 107, 107, 0.08);
+}
+
+.moreItem:disabled {
   opacity: 0.6;
   cursor: wait;
 }
@@ -117,17 +156,17 @@
 }
 
 .statCyan {
-  background: linear-gradient(135deg, #9a6136, #7a4a26);
+  background: linear-gradient(135deg, #a5df87, #83c76a);
 }
 
 .statGreen {
-  background: linear-gradient(135deg, #ffd34d, #fbbf24);
-  color: #4d3a00;
+  background: linear-gradient(135deg, #d2f1bd, #c8e69a);
+  color: #54743e;
 }
 
 .statSky {
-  background: linear-gradient(135deg, #fde68a, #ffd34d);
-  color: #4d3a00;
+  background: linear-gradient(135deg, var(--color-orange-soft), #ffd28f);
+  color: var(--color-orange-strong);
 }
 
 .statBox b {
@@ -188,6 +227,10 @@
   color: var(--color-text-muted);
 }
 
+.feedList > .tip {
+  grid-column: 1 / -1;
+}
+
 .goBtn {
   padding: 9px 24px;
   border: none;
@@ -197,7 +240,7 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 10px 22px rgba(154, 97, 54, 0.24);
+  box-shadow: 0 10px 22px rgba(165, 223, 135, 0.24);
 }
 
 .blogList {
@@ -210,15 +253,15 @@
   display: flex;
   gap: 6px;
   padding: 12px;
-  border: 1px solid rgba(154, 97, 54, 0.12);
+  border: 1px solid rgba(165, 223, 135, 0.12);
   border-radius: 16px;
   background: var(--color-surface-soft);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .blogRow:hover {
-  border-color: rgba(154, 97, 54, 0.4);
-  box-shadow: 0 8px 20px rgba(154, 97, 54, 0.1);
+  border-color: rgba(165, 223, 135, 0.4);
+  box-shadow: 0 8px 20px rgba(165, 223, 135, 0.1);
 }
 
 .blogMain {
@@ -236,21 +279,45 @@
   cursor: pointer;
 }
 
-.blogDelete {
+.blogActions {
   flex: none;
-  align-self: center;
-  width: 30px;
-  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
+  align-self: center;
+}
+
+.blogEdit,
+.blogDelete,
+.blogCancel {
+  min-width: 42px;
+  min-height: 30px;
+  padding: 5px 9px;
   border: none;
-  border-radius: 50%;
+  border-radius: 8px;
   background: none;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
+}
+
+.blogEdit {
+  border: 1px solid rgba(116, 178, 83, 0.38);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--color-primary-strong);
+}
+
+.blogEdit:hover:not(:disabled),
+.blogCancel:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+.blogDelete {
+  color: #d55050;
 }
 
 .blogDelete:hover:not(:disabled) {
@@ -258,7 +325,9 @@
   color: #d55050;
 }
 
-.blogDelete:disabled {
+.blogEdit:disabled,
+.blogDelete:disabled,
+.blogCancel:disabled {
   opacity: 0.55;
   cursor: default;
 }
@@ -333,7 +402,7 @@
   border-radius: 18px;
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 8px 22px rgba(77, 61, 45, 0.07);
+  box-shadow: 0 8px 22px rgba(69, 104, 59, 0.07);
 }
 
 .feedImg {
@@ -373,6 +442,13 @@
   gap: 8px;
 }
 
+.feedActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
 .feedAuthor {
   display: flex;
   align-items: center;
@@ -398,14 +474,40 @@
     flex-wrap: wrap;
   }
 
-  .actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    width: 100%;
-  }
-
   .stats {
     flex-direction: column;
+  }
+
+  /* 收藏/关注动态：移动端采用首页同款紧凑双列卡片 */
+  .feedList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .feedCard {
+    border-radius: 13px;
+  }
+
+  .feedBody {
+    padding: 10px 11px 11px;
+    gap: 7px;
+  }
+
+  .feedFoot {
+    gap: 5px;
+  }
+
+  .feedActions {
+    gap: 0;
+  }
+
+  .feedAuthor {
+    gap: 5px;
+  }
+
+  .feedAuthor span {
+    max-width: 86px;
+    font-size: 11px;
   }
 }
 
@@ -417,9 +519,9 @@
   gap: 16px;
   padding: 18px 24px;
   border-radius: 20px;
-  background: linear-gradient(120deg, rgba(251, 191, 36, 0.14) 0%, rgba(255, 255, 255, 0.9) 45%, rgba(154, 97, 54, 0.08) 100%);
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  box-shadow: 0 10px 26px rgba(77, 61, 45, 0.06);
+  background: linear-gradient(120deg, rgba(200, 230, 154, 0.14) 0%, rgba(255, 255, 255, 0.9) 45%, rgba(165, 223, 135, 0.08) 100%);
+  border: 1px solid rgba(200, 230, 154, 0.35);
+  box-shadow: 0 10px 26px rgba(69, 104, 59, 0.06);
 }
 
 .signInfo {
@@ -437,7 +539,7 @@
 .signDivider {
   width: 1px;
   height: 30px;
-  background: rgba(77, 61, 45, 0.12);
+  background: rgba(69, 104, 59, 0.12);
 }
 
 .signDays {
@@ -462,18 +564,18 @@
   padding: 9px 28px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #ffd34d 0%, #fbbf24 100%);
-  color: #4d3a00;
+  background: linear-gradient(135deg, #d2f1bd 0%, #c8e69a 100%);
+  color: #54743e;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 22px rgba(251, 191, 36, 0.28);
+  box-shadow: 0 10px 22px rgba(200, 230, 154, 0.28);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .signBtn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 14px 28px rgba(251, 191, 36, 0.36);
+  box-shadow: 0 14px 28px rgba(200, 230, 154, 0.36);
 }
 
 .signBtn:disabled {

@@ -1,0 +1,188 @@
+.fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: none;
+  padding: 4px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.fav:hover {
+  background: var(--color-accent-soft, #fff7e0);
+  color: var(--color-accent-strong, #78a923);
+}
+
+.fav:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.faved {
+  color: #d6a62c;
+}
+
+.faved:hover {
+  background: rgba(214, 166, 44, 0.12);
+  color: #bf8f18;
+}
+
+.icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.iconBase {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.iconFill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: #d6a62c;
+  transform: scale(0);
+  transform-origin: center;
+}
+
+.faved .iconFill {
+  transform: scale(1);
+}
+
+.favoriting .iconFill {
+  animation: favorite-fill-from-center 520ms cubic-bezier(0.2, 0.78, 0.25, 1) both;
+}
+
+.favoriting:disabled,
+.unfavoriting:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.sparkles {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+.sparkle {
+  --scatter-x: 0px;
+  --scatter-y: 0px;
+  --scatter-rotate: 0deg;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: #d6a62c;
+  transform: translate(-50%, -50%);
+}
+
+.unfavoriting .iconFill {
+  transform: scale(0);
+}
+
+.unfavoriting .sparkles {
+  display: block;
+}
+
+.unfavoriting .sparkle {
+  animation: star-scatter 620ms cubic-bezier(0.18, 0.7, 0.3, 1) both;
+}
+
+.sparkle:nth-child(1) {
+  --scatter-x: 0px;
+  --scatter-y: -15px;
+  --scatter-rotate: 25deg;
+}
+
+.sparkle:nth-child(2) {
+  --scatter-x: 12px;
+  --scatter-y: -11px;
+  --scatter-rotate: 75deg;
+}
+
+.sparkle:nth-child(3) {
+  --scatter-x: 16px;
+  --scatter-y: 1px;
+  --scatter-rotate: 120deg;
+}
+
+.sparkle:nth-child(4) {
+  --scatter-x: 11px;
+  --scatter-y: 13px;
+  --scatter-rotate: 165deg;
+}
+
+.sparkle:nth-child(5) {
+  --scatter-x: -2px;
+  --scatter-y: 16px;
+  --scatter-rotate: 210deg;
+}
+
+.sparkle:nth-child(6) {
+  --scatter-x: -13px;
+  --scatter-y: 11px;
+  --scatter-rotate: 255deg;
+}
+
+.sparkle:nth-child(7) {
+  --scatter-x: -16px;
+  --scatter-y: -2px;
+  --scatter-rotate: 300deg;
+}
+
+.sparkle:nth-child(8) {
+  --scatter-x: -10px;
+  --scatter-y: -12px;
+  --scatter-rotate: 345deg;
+}
+
+@keyframes favorite-fill-from-center {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  72% {
+    transform: scale(1.16);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes star-scatter {
+  0% {
+    transform: translate(-50%, -50%) rotate(0) scale(0.9);
+    opacity: 1;
+  }
+
+  35% {
+    transform: translate(-50%, -50%) rotate(0) scale(1.15);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(calc(-50% + var(--scatter-x)), calc(-50% + var(--scatter-y))) rotate(var(--scatter-rotate)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.large {
+  font-size: 14px;
+  gap: 6px;
+}

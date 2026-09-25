@@ -2,7 +2,7 @@
   border-radius: 50%;
   object-fit: cover;
   flex: none;
-  border: 2px solid rgba(154, 97, 54, 0.18);
+  border: 2px solid rgba(165, 223, 135, 0.18);
 }
 
 .placeholder {
@@ -13,6 +13,6 @@
   flex: none;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, #9a6136 0%, #7a4a26 100%);
+  background: linear-gradient(135deg, #a5df87 0%, #83c76a 100%);
   user-select: none;
 }

@@ -1,30 +1,28 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
 import { SearchIcon } from "@/components/icons/Icon";
 import styles from "./SearchBar.module.css";
 
 type SearchBarProps = {
   initialValue?: string;
   placeholder?: string;
-  onSearch?: (keyword: string) => void;
+  onSearch: (keyword: string) => void;
   className?: string;
 };
 
-/** 搜索栏：回车或点击图标后跳转 /shops?q=关键词（对应 hmdp 首页搜索） */
-const SearchBar = ({ initialValue = "", placeholder = "搜索店铺名称", onSearch, className = "" }: SearchBarProps) => {
-  const navigate = useNavigate();
+/**
+ * 通过调用方提供的回调提交搜索词。
+ * @param props
+ * @return
+ */
+const SearchBar = ({ initialValue = "", placeholder = "搜索", onSearch, className = "" }: SearchBarProps) => {
   const [keyword, setKeyword] = useState(initialValue);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const q = keyword.trim();
     if (!q) return;
-    if (onSearch) {
-      onSearch(q);
-    } else {
-      navigate(`/shops?q=${encodeURIComponent(q)}`);
-    }
+    onSearch(q);
   };
 
   return (

@@ -87,6 +87,12 @@ export const RightIcon = (props: IconProps) => (
   </Svg>
 );
 
+export const LeftIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" />
+  </Svg>
+);
+
 export const StarIcon = (props: IconProps) => (
   <Svg {...props}>
     <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />

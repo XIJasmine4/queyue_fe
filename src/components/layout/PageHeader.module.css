@@ -22,13 +22,13 @@
   background: rgba(255, 255, 255, 0.85);
   color: var(--color-primary-strong);
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(77, 61, 45, 0.08);
+  box-shadow: 0 8px 20px rgba(69, 104, 59, 0.08);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .back:hover {
   transform: translateX(-1px);
-  box-shadow: 0 10px 24px rgba(154, 97, 54, 0.16);
+  box-shadow: 0 10px 24px rgba(165, 223, 135, 0.16);
 }
 
 .titles {

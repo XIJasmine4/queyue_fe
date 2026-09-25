@@ -4,14 +4,18 @@ import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
-import ShopListPage from "./pages/ShopListPage";
+import ProductListPage from "./pages/ProductListPage";
 import ShopDetailPage from "./pages/ShopDetailPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
 import BlogDetailPage from "./pages/BlogDetailPage";
 import BlogEditPage from "./pages/BlogEditPage";
 import MessagesPage from "./pages/MessagesPage";
 import ProfilePage from "./pages/ProfilePage";
 import EditProfilePage from "./pages/EditProfilePage";
+import RecycleBinPage from "./pages/RecycleBinPage";
 import UserPage from "./pages/UserPage";
+import MerchantCenterPage from "./pages/MerchantCenterPage";
+import AdminCenterPage from "./pages/AdminCenterPage";
 
 /** 路由切换时立即回到页面顶部，避免保留旧滚动位置导致页面跳动 */
 const ScrollToTop = () => {
@@ -31,14 +35,18 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/shops" element={<ShopListPage />} />
+        <Route path="/shops" element={<ProductListPage />} />
         <Route path="/shop/:id" element={<ShopDetailPage />} />
+        <Route path="/product/:id" element={<ProductDetailPage />} />
         <Route path="/blog/:id" element={<BlogDetailPage />} />
         <Route path="/blog/new" element={<BlogEditPage />} />
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/edit" element={<EditProfilePage />} />
+        <Route path="/profile/recycle-bin" element={<RecycleBinPage />} />
         <Route path="/user/:id" element={<UserPage />} />
+        <Route path="/merchant" element={<MerchantCenterPage />} />
+        <Route path="/admin" element={<AdminCenterPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

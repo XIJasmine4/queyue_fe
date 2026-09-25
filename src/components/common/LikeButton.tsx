@@ -13,34 +13,36 @@ type LikeButtonProps = {
   onChanged?: (blog: { liked: number; isLike: boolean }) => void;
 };
 
-/**
- * 点赞按钮（对应 hmdp 前端 addLike 逻辑：
- * PUT /blog/like/{id} 后重新查询笔记，回写 liked 与 isLike）
- */
 const LikeButton = ({ blogId, liked, isLike = false, size = "small", onChanged }: LikeButtonProps) => {
   const toast = useToast();
   const { user, loading } = useAuth();
   const [pending, setPending] = useState(false);
+  const [pendingTarget, setPendingTarget] = useState<boolean | null>(null);
+  const [animation, setAnimation] = useState<"like" | "unlike" | null>(null);
+  const displayedLike = pendingTarget ?? isLike;
 
+  /**
+   * 点击后立即播放点赞动画并等待接口确认计数和状态，失败时恢复原状态
+   * @return
+   */
   const handleClick = async () => {
     if (loading || !user) {
       toast.error("请先登录");
       return;
     }
-    if (pending) return;
+    if (pending || animation) return;
     setPending(true);
+    const target = !isLike;
+    setPendingTarget(target);
+    setAnimation(target ? "like" : "unlike");
     try {
-      await blogService.like(blogId);
-      try {
-        const data = await blogService.byId(blogId);
-        onChanged?.({ liked: data.liked, isLike: !!data.isLike });
-      } catch {
-        // 查询失败时本地 +1 兜底（沿用 hmdp 前端的降级处理）
-        onChanged?.({ liked: liked + 1, isLike: !isLike });
-      }
+      const res = target ? await blogService.like(blogId) : await blogService.unlike(blogId);
+      onChanged?.({ liked: res.count, isLike: res.active });
     } catch (err) {
+      setAnimation(null);
       toast.error(err instanceof Error ? err.message : "点赞失败");
     } finally {
+      setPendingTarget(null);
       setPending(false);
     }
   };
@@ -48,12 +50,29 @@ const LikeButton = ({ blogId, liked, isLike = false, size = "small", onChanged }
   return (
     <button
       type="button"
-      className={`${styles.like} ${isLike ? styles.liked : ""} ${styles[size]}`}
+      className={`${styles.like} ${displayedLike ? styles.liked : ""} ${animation === "like" ? styles.animating : ""} ${animation === "unlike" ? styles.unliking : ""} ${styles[size]}`}
       onClick={handleClick}
-      disabled={pending}
-      title={isLike ? "取消点赞" : "点赞"}
+      disabled={pending || animation !== null}
+      aria-busy={pending}
+      aria-pressed={displayedLike}
+      title={displayedLike ? "取消点赞" : "点赞"}
     >
-      <LikeIcon size={size === "large" ? 22 : 14} />
+      <span className={styles.icon} aria-hidden="true">
+        <LikeIcon className={styles.iconBase} size={size === "large" ? 22 : 14} />
+        <LikeIcon
+          className={styles.iconFill}
+          size={size === "large" ? 22 : 14}
+          onAnimationEnd={() => animation === "like" && setAnimation(null)}
+        />
+        <span className={styles.brokenHeart}>
+          <LikeIcon className={styles.brokenLeft} size={size === "large" ? 22 : 14} />
+          <LikeIcon
+            className={styles.brokenRight}
+            size={size === "large" ? 22 : 14}
+            onAnimationEnd={() => animation === "unlike" && setAnimation(null)}
+          />
+        </span>
+      </span>
       <span>{liked}</span>
     </button>
   );

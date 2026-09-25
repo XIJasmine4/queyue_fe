@@ -1,0 +1,50 @@
+.uploader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.item {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(165, 223, 135, 0.3);
+}
+
+.item > * {
+  height: 100%;
+}
+
+.remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(23, 59, 29, 0.65);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.add {
+  width: 84px;
+  height: 84px;
+  border: 1px dashed rgba(165, 223, 135, 0.5);
+  border-radius: 10px;
+  background: #fbfffa;
+  color: #a5df87;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

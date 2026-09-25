@@ -23,9 +23,9 @@
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #9a6136 0%, #7a4a26 100%);
+  background: linear-gradient(135deg, #a5df87 0%, #83c76a 100%);
   color: #fff;
-  box-shadow: 0 10px 24px rgba(154, 97, 54, 0.26);
+  box-shadow: 0 10px 24px rgba(165, 223, 135, 0.26);
 }
 
 .brandText {
@@ -60,13 +60,13 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.85);
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(77, 61, 45, 0.07);
+  box-shadow: 0 8px 20px rgba(69, 104, 59, 0.07);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .userBadge:hover {
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(154, 97, 54, 0.16);
+  box-shadow: 0 10px 24px rgba(165, 223, 135, 0.16);
 }
 
 .userName {
@@ -115,23 +115,23 @@
 }
 
 .waterfall {
-  columns: 3 240px;
-  column-gap: 18px;
+  columns: 4 210px;
+  column-gap: 14px;
 }
 
 .card {
   break-inside: avoid;
-  margin-bottom: 18px;
-  border-radius: 20px;
+  margin-bottom: 14px;
+  border-radius: 15px;
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 10px 26px rgba(77, 61, 45, 0.07);
+  box-shadow: 0 10px 26px rgba(69, 104, 59, 0.07);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 34px rgba(154, 97, 54, 0.14);
+  box-shadow: 0 16px 34px rgba(165, 223, 135, 0.14);
 }
 
 .cardImg {
@@ -148,14 +148,14 @@
 }
 
 .cardBody {
-  padding: 12px 14px 14px;
+  padding: 10px 11px 11px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
 .cardTitle {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-text-strong);
   display: -webkit-box;
@@ -165,7 +165,7 @@
 }
 
 .cardDesc {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--color-text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -177,13 +177,20 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 5px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
 }
 
 .author {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
   padding: 0;
   border: none;
@@ -192,11 +199,11 @@
 }
 
 .author span {
-  max-width: 110px;
+  max-width: 86px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--color-text-muted);
 }
 
@@ -214,6 +221,16 @@
 }
 
 @media (max-width: 900px) {
+  .waterfall {
+    columns: 2 150px;
+    column-gap: 12px;
+  }
+
+  .card {
+    margin-bottom: 12px;
+    border-radius: 13px;
+  }
+
   .topBar {
     flex-wrap: wrap;
     gap: 12px;

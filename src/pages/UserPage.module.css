@@ -3,7 +3,7 @@
   padding: 24px 26px;
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 10px 26px rgba(77, 61, 45, 0.06);
+  box-shadow: 0 10px 26px rgba(69, 104, 59, 0.06);
 }
 
 .profileTop {
@@ -105,7 +105,7 @@
   background: #fff;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(77, 61, 45, 0.07);
+  box-shadow: 0 8px 22px rgba(69, 104, 59, 0.07);
   text-align: left;
   border: none;
   padding: 0;
@@ -114,7 +114,7 @@
 
 .blogCard:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(154, 97, 54, 0.14);
+  box-shadow: 0 14px 30px rgba(165, 223, 135, 0.14);
 }
 
 .blogImg > * {
@@ -161,7 +161,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  border: 1px solid rgba(154, 97, 54, 0.14);
+  border: 1px solid rgba(165, 223, 135, 0.14);
   border-radius: 16px;
   background: var(--color-surface-soft);
   cursor: pointer;
@@ -170,7 +170,7 @@
 }
 
 .followRow:hover {
-  border-color: rgba(154, 97, 54, 0.4);
+  border-color: rgba(165, 223, 135, 0.4);
   background: var(--color-primary-soft);
 }
 

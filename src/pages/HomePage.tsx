@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
-import SearchBar from "@/components/common/SearchBar";
 import Avatar from "@/components/common/Avatar";
 import Thumb from "@/components/common/Thumb";
 import LikeButton from "@/components/common/LikeButton";
+import FavoriteButton from "@/components/common/FavoriteButton";
 import EmptyState from "@/components/common/EmptyState";
 import { blogService } from "@/services/blogService";
 import { useAuth } from "@/context/AuthContext";
@@ -25,18 +25,20 @@ const HomePage = () => {
   const [finished, setFinished] = useState(false);
   const loadingRef = useRef(false);
 
-  // 查询热门笔记（/blog/hot?current=n）
+  // 查询最新笔记（/blog/hot?current=n）
   const loadMore = useCallback(async () => {
     if (loadingRef.current || finished) return;
     loadingRef.current = true;
     setLoading(true);
     try {
       const data = await blogService.hot(current);
-      if (!data || data.length === 0) {
+      const items = data?.items ?? [];
+      if (items.length === 0) {
         setFinished(true);
       } else {
-        setBlogs(prev => [...prev, ...data]);
-        setCurrent(prev => prev + 1);
+        setBlogs(prev => [...prev, ...items]);
+        setCurrent((data.page ?? current) + 1);
+        setFinished(!data.hasMore);
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "加载笔记失败");
@@ -53,7 +55,7 @@ const HomePage = () => {
 
   useInfiniteScroll(null, loadMore, { disabled: loading || finished });
 
-  const updateBlog = (id: number, patch: { liked: number; isLike: boolean }) => {
+  const updateBlog = (id: number, patch: Partial<Blog>) => {
     setBlogs(prev => prev.map(b => (b.id === id ? { ...b, ...patch } : b)));
   };
 
@@ -76,9 +78,8 @@ const HomePage = () => {
           <i>沉寂已久的心情，掀起了雀跃</i>
         </span>
       </button>
-      <SearchBar className={styles.search} placeholder="搜你想看的" />
       <button type="button" className={styles.userBadge} onClick={handleUserClick}>
-        <Avatar src={user?.icon} name={user?.nickName} size={40} />
+        <Avatar src={user?.avatar} name={user?.nickName} size={40} />
         <span className={styles.userName}>{user ? user.nickName : "登录 / 注册"}</span>
       </button>
     </div>
@@ -88,13 +89,13 @@ const HomePage = () => {
     <AppLayout header={header}>
       <section>
         <div className={styles.sectionHead}>
-          <h3>热门笔记</h3>
+          <h3>最新笔记</h3>
           <button type="button" className={styles.refreshBtn} onClick={() => void loadMore()} title="刷新">
             <RefreshIcon size={16} />
           </button>
         </div>
         {blogs.length === 0 && !loading ? (
-          <EmptyState title="还没有热门笔记" description="快去发布第一篇探店笔记吧" />
+          <EmptyState title="还没有最新笔记" description="快去发布第一篇探店笔记吧" />
         ) : (
           <div className={styles.waterfall}>
             {blogs.map(blog => (
@@ -117,15 +118,23 @@ const HomePage = () => {
                       className={styles.author}
                       onClick={() => navigate(`/user/${blog.userId}`)}
                     >
-                      <Avatar src={blog.icon} name={blog.name} size={26} />
+                      <Avatar src={blog.icon} name={blog.name} size={24} />
                       <span>{blog.name || `用户${blog.userId}`}</span>
                     </button>
-                    <LikeButton
-                      blogId={blog.id}
-                      liked={blog.liked}
-                      isLike={blog.isLike}
-                      onChanged={patch => updateBlog(blog.id, patch)}
-                    />
+                    <div className={styles.actions}>
+                      <LikeButton
+                        blogId={blog.id}
+                        liked={blog.liked}
+                        isLike={blog.isLike}
+                        onChanged={({ liked, isLike }) => updateBlog(blog.id, { liked, isLike })}
+                      />
+                      <FavoriteButton
+                        blogId={blog.id}
+                        favorites={blog.favorites}
+                        faved={blog.faved}
+                        onChanged={({ favorites, faved }) => updateBlog(blog.id, { favorites, faved })}
+                      />
+                    </div>
                   </div>
                 </div>
               </article>

@@ -12,8 +12,8 @@ import { followService } from "@/services/followService";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { formatDate } from "@/utils/format";
-import { ChatIcon, LikeIcon, UserIcon } from "@/components/icons/Icon";
-import type { Blog, User, UserDTO, UserInfo } from "@/types";
+import { ChatIcon, LikeIcon, StarIcon, UserIcon } from "@/components/icons/Icon";
+import type { Blog, UserDTO, UserInfo } from "@/types";
 import styles from "./UserPage.module.css";
 
 type TabKey = "blogs" | "common";
@@ -26,33 +26,37 @@ const UserPage = () => {
 
   const userId = Number(id);
 
-  const [user, setUser] = useState<User | null>(null);
   const [info, setInfo] = useState<UserInfo | null>(null);
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [commonFollows, setCommonFollows] = useState<UserDTO[]>([]);
   const [activeTab, setActiveTab] = useState<TabKey>("blogs");
   const [notFound, setNotFound] = useState(false);
 
+  const loadInfo = async () => {
+    try {
+      const data = await userService.info(userId);
+      setInfo(data);
+    } catch {
+      setInfo(null);
+    }
+  };
+
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
 
     userService
-      .byId(userId)
+      .info(userId)
       .then(data => {
-        if (!cancelled) setUser(data);
+        if (cancelled) return;
+        if (!data) {
+          setNotFound(true);
+          return;
+        }
+        setInfo(data);
       })
       .catch(() => {
         if (!cancelled) setNotFound(true);
-      });
-
-    userService
-      .info(userId)
-      .then(data => {
-        if (!cancelled) setInfo(data);
-      })
-      .catch(() => {
-        if (!cancelled) setInfo(null);
       });
 
     blogService
@@ -86,7 +90,7 @@ const UserPage = () => {
   }, [activeTab]);
 
   const isSelf = !!me && me.id === userId;
-  const displayName = user?.nickName || `用户${userId}`;
+  const displayName = info?.nickName || `用户${userId}`;
 
   const header = <PageHeader title="个人主页" back />;
 
@@ -102,13 +106,13 @@ const UserPage = () => {
     <AppLayout variant="cardless" header={header}>
       <section className={styles.profileCard}>
         <div className={styles.profileTop}>
-          <Avatar src={user?.icon} name={displayName} size={84} />
+          <Avatar src={info?.avatar} name={displayName} size={84} />
           <div className={styles.profileInfo}>
             <h2 className={styles.nickName}>{displayName}</h2>
-            <span className={styles.city}>{info?.city || "杭州"}</span>
-            <p className={styles.introduce}>{info?.introduce || "这个人很懒，什么都没有留下"}</p>
+            <span className={styles.city}>{info?.school || "杭州"}</span>
+            <p className={styles.introduce}>{info?.bio || "这个人很懒，什么都没有留下"}</p>
           </div>
-          {!isSelf ? <FollowButton userId={userId} /> : null}
+          {!isSelf ? <FollowButton userId={userId} onChanged={() => void loadInfo()} /> : null}
         </div>
         <div className={styles.stats}>
           <div className={styles.statBox}>
@@ -154,6 +158,7 @@ const UserPage = () => {
                     <b>{blog.title}</b>
                     <span className={styles.blogMeta}>
                       <LikeIcon size={12} /> {blog.liked}
+                      <StarIcon size={12} /> {blog.favorites}
                       <ChatIcon size={12} /> {blog.comments}
                       <i>{formatDate(blog.createTime)}</i>
                     </span>
@@ -168,7 +173,7 @@ const UserPage = () => {
           <div className={styles.followList}>
             {commonFollows.map(u => (
               <button key={u.id} type="button" className={styles.followRow} onClick={() => navigate(`/user/${u.id}`)}>
-                <Avatar src={u.icon} name={u.nickName} size={44} />
+                <Avatar src={u.avatar} name={u.nickName} size={44} />
                 <b>{u.nickName}</b>
                 <span className={styles.visit}>去主页看看</span>
               </button>

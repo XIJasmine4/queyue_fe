@@ -3,34 +3,38 @@
   font-family: "PingFang SC", "HarmonyOS", "SF Pro Display", "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  /* 焦糖（奶咖棕，主色） */
-  --color-primary: #9a6136;
-  --color-primary-strong: #7a4a26;
-  --color-primary-light: #c99a6b;
-  /* 蜜金（暖金色，用于高亮、星级、价格） */
-  --color-yellow: #fbbf24;
-  --color-yellow-strong: #b45309;
-  --color-price: #d97706;
-  --color-success: #12c07b;
+  /* 青苹果绿（主色） */
+  --color-primary: #a5df87;
+  --color-primary-strong: #83c76a;
+  --color-primary-light: #c8efb0;
+  /* 蜜橘黄只作为点缀，不抢主色 */
+  --color-orange: #ffb85c;
+  --color-orange-strong: #b76516;
+  --color-orange-soft: #fff4df;
+  /* 青苹果浅绿（用于高亮、星级、价格） */
+  --color-yellow: #c8e69a;
+  --color-yellow-strong: #7ca94a;
+  --color-price: #6f9f3b;
+  --color-success: #56c77b;
   --color-warning: #ffb13d;
   --color-danger: #ff6b6b;
-  --color-text-strong: #33261a;
-  --color-text: #4d3d2d;
-  --color-text-muted: #8b7a66;
-  --color-border: rgba(154, 97, 54, 0.25);
-  --color-divider: rgba(77, 61, 45, 0.08);
-  --color-bg: #fbf6ee;
+  --color-text-strong: #31552c;
+  --color-text: #45683b;
+  --color-text-muted: #87a27d;
+  --color-border: rgba(165, 223, 135, 0.25);
+  --color-divider: rgba(69, 104, 59, 0.08);
+  --color-bg: #f7fcf3;
   --color-surface: #ffffff;
-  --color-surface-soft: #faf5ec;
-  --color-primary-soft: #f5ead9;
-  --color-yellow-soft: #fdf0cd;
+  --color-surface-soft: #f9fdf6;
+  --color-primary-soft: #f1faeb;
+  --color-yellow-soft: #f5faed;
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 28px;
-  --shadow-soft: 0 12px 32px rgba(154, 97, 54, 0.16);
-  --shadow-card: 0 16px 40px rgba(77, 61, 45, 0.08);
-  --shadow-yellow: 0 12px 28px rgba(251, 191, 36, 0.22);
+  --shadow-soft: 0 12px 32px rgba(165, 223, 135, 0.16);
+  --shadow-card: 0 16px 40px rgba(69, 104, 59, 0.08);
+  --shadow-yellow: 0 12px 28px rgba(200, 230, 154, 0.22);
   --sidebar-width: 96px;
   background: var(--color-bg);
   color: var(--color-text);
@@ -48,10 +52,10 @@ body,
   margin: 0;
   width: 100%;
   min-height: 100%;
-  background: radial-gradient(circle at 12% 0%, rgba(154, 97, 54, 0.12), transparent 42%),
-    radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.1), transparent 44%),
-    radial-gradient(circle at 50% 100%, rgba(251, 191, 36, 0.06), transparent 50%),
-    linear-gradient(165deg, #f7efe3 0%, #fffdf6 45%, #fdf4e0 100%);
+  background: radial-gradient(circle at 12% 0%, rgba(165, 223, 135, 0.12), transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(255, 184, 92, 0.14), transparent 44%),
+    radial-gradient(circle at 50% 100%, rgba(200, 230, 154, 0.06), transparent 50%),
+    linear-gradient(165deg, #eff9e9 0%, #ffffff 52%, #f8fcf4 100%);
 }
 
 html {
@@ -116,7 +120,7 @@ img {
 .ghost-button {
   padding: 10px 18px;
   border-radius: 999px;
-  border: 1px solid rgba(154, 97, 54, 0.32);
+  border: 1px solid rgba(165, 223, 135, 0.32);
   background: rgba(255, 255, 255, 0.76);
   color: var(--color-primary-strong);
   font-weight: 600;
@@ -127,22 +131,22 @@ img {
 
 .ghost-button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 24px rgba(154, 97, 54, 0.18);
+  box-shadow: 0 12px 24px rgba(165, 223, 135, 0.18);
 }
 
-/* 自定义滚动条，配合焦糖主题 */
+/* 自定义滚动条，配合青苹果绿主题 */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(154, 97, 54, 0.28);
+  background: rgba(165, 223, 135, 0.28);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(154, 97, 54, 0.45);
+  background: rgba(165, 223, 135, 0.45);
 }
 
 ::-webkit-scrollbar-track {

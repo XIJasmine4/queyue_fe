@@ -37,7 +37,7 @@ export const userService = {
 
   info: (userId: number) => apiFetch<UserInfo | null>(`/user/info/${userId}`),
 
-  byId: (userId: number) => apiFetch<User>(`/user/${userId}`),
+  byId: (userId: number) => apiFetch<User>(`/user/info/${userId}`),
 
   sign: () =>
     apiFetch<void>("/user/sign", {
@@ -46,8 +46,17 @@ export const userService = {
 
   signCount: () => apiFetch<SignCount>("/user/sign/count"),
 
+  uploadAvatar: (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return apiFetch<UserDTO>("/user/avatar", {
+      method: "POST",
+      body: formData
+    });
+  },
+
   updateInfo: (payload: Partial<UserInfo>) =>
-    apiFetch<void>("/user-info", {
+    apiFetch<UserInfo>("/user/profile", {
       method: "PUT",
       body: payload
     })

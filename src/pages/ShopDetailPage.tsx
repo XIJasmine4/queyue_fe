@@ -7,11 +7,12 @@ import Rating from "@/components/common/Rating";
 import EmptyState from "@/components/common/EmptyState";
 import { shopService } from "@/services/shopService";
 import { voucherService } from "@/services/voucherService";
+import { productService } from "@/services/productService";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { formatPrice, formatDiscount, formatSeckillTime } from "@/utils/format";
 import { ClockIcon, TicketIcon, ChatIcon, LocationIcon, RightIcon } from "@/components/icons/Icon";
-import type { Shop, Voucher } from "@/types";
+import type { Shop, Voucher, Product } from "@/types";
 import styles from "./ShopDetailPage.module.css";
 
 /** 网友评价示例数据（与 hmdp 前端一致，后端评价接口待实现） */
@@ -30,6 +31,7 @@ const ShopDetailPage = () => {
 
   const [shop, setShop] = useState<Shop | null>(null);
   const [vouchers, setVouchers] = useState<Voucher[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [seckilling, setSeckilling] = useState(false);
 
   useEffect(() => {
@@ -51,6 +53,14 @@ const ShopDetailPage = () => {
       })
       .catch(() => {
         if (!cancelled) setVouchers([]);
+      });
+    productService
+      .listOfShop(shopId)
+      .then(data => {
+        if (!cancelled) setProducts(data ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setProducts([]);
       });
     return () => {
       cancelled = true;
@@ -179,6 +189,38 @@ const ShopDetailPage = () => {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </section>
+
+          <section className={styles.productSection}>
+            <div className={styles.sectionTitle}>
+              <span className={styles.ticketIcon}>
+                <TicketIcon size={14} />
+              </span>
+              <b>本店商品</b>
+            </div>
+            {products.length === 0 ? (
+              <EmptyState icon={<TicketIcon size={28} />} title="暂无商品" description="店主正在准备上架商品" />
+            ) : (
+              <div className={styles.productList}>
+                {products.map(product => (
+                  <div key={product.id} className={styles.productBox} onClick={() => navigate(`/product/${product.id}`)}>
+                    <div className={styles.productImg}>
+                      <Thumb src={(product.images || "").split(",")[0]} alt={product.name} kind="shop" />
+                    </div>
+                    <div className={styles.productBody}>
+                      <div className={styles.productName}>{product.name}</div>
+                      {product.description ? <div className={styles.productDesc}>{product.description}</div> : null}
+                      <div className={styles.productMeta}>
+                        <span className={styles.productPrice}>
+                          <b>￥{formatPrice(product.price)}</b>
+                        </span>
+                        <span className={styles.productStock}>库存 {product.stock}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </section>

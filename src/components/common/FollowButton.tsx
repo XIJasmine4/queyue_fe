@@ -8,6 +8,7 @@ type FollowButtonProps = {
   userId: number;
   /** 外部传入的初值（如详情接口返回的 followed）；传入后不再调 /follow/or/not 探测 */
   initial?: boolean;
+  onChanged?: (following: boolean) => void;
   className?: string;
 };
 
@@ -15,7 +16,7 @@ type FollowButtonProps = {
  * 关注按钮：有 initial 初值时直接使用（详情接口已返回关注状态），
  * 否则调 GET /follow/or/not/{id} 探测；切换时 PUT /follow/{id}/{isFollow}
  */
-const FollowButton = ({ userId, initial, className = "" }: FollowButtonProps) => {
+const FollowButton = ({ userId, initial, onChanged, className = "" }: FollowButtonProps) => {
   const toast = useToast();
   const { user, loading } = useAuth();
   const [followed, setFollowed] = useState(!!initial);
@@ -53,10 +54,13 @@ const FollowButton = ({ userId, initial, className = "" }: FollowButtonProps) =>
     }
     if (pending) return;
     setPending(true);
+    const target = !followed;
     try {
-      await followService.follow(userId, !followed);
-      setFollowed(!followed);
-      toast.success(followed ? "已取消关注" : "已关注");
+      const res = await followService.follow(userId, target);
+      const next = !!res.following;
+      setFollowed(next);
+      onChanged?.(next);
+      toast.success(target ? "已关注" : "已取消关注");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "操作失败");
     } finally {

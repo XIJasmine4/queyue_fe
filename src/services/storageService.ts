@@ -61,5 +61,17 @@ export const storageService = {
     apiFetch<ConfirmResponse>("/storage/confirm", {
       method: "POST",
       body: payload
+    }),
+
+  presignShopImage: (contentType: string, ext: string) =>
+    apiFetch<PresignInfo>("/storage/presign/shop-image", {
+      method: "POST",
+      body: { contentType, ext }
+    }),
+
+  presignProductImage: (contentType: string, ext: string) =>
+    apiFetch<PresignInfo>("/storage/presign/product-image", {
+      method: "POST",
+      body: { contentType, ext }
     })
 };

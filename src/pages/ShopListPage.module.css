@@ -5,8 +5,8 @@
   gap: 16px;
   padding: 26px 30px;
   border-radius: 24px;
-  background: linear-gradient(120deg, rgba(154, 97, 54, 0.1) 0%, rgba(251, 191, 36, 0.08) 55%, rgba(251, 191, 36, 0.12) 100%);
-  border: 1px solid rgba(154, 97, 54, 0.14);
+  background: linear-gradient(120deg, rgba(165, 223, 135, 0.1) 0%, rgba(200, 230, 154, 0.08) 55%, rgba(200, 230, 154, 0.12) 100%);
+  border: 1px solid rgba(165, 223, 135, 0.14);
 }
 
 .heroTitle {
@@ -30,30 +30,30 @@
   font-size: 13px;
   font-weight: 700;
   color: #fff;
-  box-shadow: 0 8px 18px rgba(77, 61, 45, 0.1);
+  box-shadow: 0 8px 18px rgba(69, 104, 59, 0.1);
 }
 
 .stampCyan {
-  background: linear-gradient(135deg, #9a6136, #7a4a26);
+  background: linear-gradient(135deg, #a5df87, #83c76a);
 }
 
 .stampGreen {
-  background: linear-gradient(135deg, #ffd34d, #fbbf24);
-  color: #4d3a00;
-  box-shadow: 0 8px 18px rgba(251, 191, 36, 0.24);
+  background: linear-gradient(135deg, #d2f1bd, #c8e69a);
+  color: #54743e;
+  box-shadow: 0 8px 18px rgba(200, 230, 154, 0.24);
 }
 
 .stampSky {
-  background: linear-gradient(135deg, #fde68a, #ffd34d);
-  color: #4d3a00;
-  box-shadow: 0 8px 18px rgba(251, 191, 36, 0.24);
+  background: linear-gradient(135deg, var(--color-orange-soft), #ffd28f);
+  color: var(--color-orange-strong);
+  box-shadow: 0 8px 18px rgba(255, 184, 92, 0.3);
 }
 
 .typeSection {
   padding: 18px;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 26px rgba(77, 61, 45, 0.06);
+  box-shadow: 0 10px 26px rgba(69, 104, 59, 0.06);
 }
 
 .typeGrid {
@@ -78,7 +78,7 @@
 .typeBox:hover {
   transform: translateY(-2px);
   background: #fff;
-  box-shadow: 0 12px 26px rgba(154, 97, 54, 0.14);
+  box-shadow: 0 12px 26px rgba(165, 223, 135, 0.14);
 }
 
 .typeActive {
@@ -125,7 +125,7 @@
   padding: 12px 16px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 26px rgba(77, 61, 45, 0.06);
+  box-shadow: 0 10px 26px rgba(69, 104, 59, 0.06);
 }
 
 .sortItem {
@@ -148,7 +148,7 @@
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
   color: #fff;
   font-weight: 600;
-  box-shadow: 0 8px 18px rgba(154, 97, 54, 0.24);
+  box-shadow: 0 8px 18px rgba(165, 223, 135, 0.24);
 }
 
 .sortActive:hover {
@@ -172,14 +172,14 @@
   border-radius: 16px;
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 8px 20px rgba(77, 61, 45, 0.07);
+  box-shadow: 0 8px 20px rgba(69, 104, 59, 0.07);
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(154, 97, 54, 0.14);
+  box-shadow: 0 14px 30px rgba(165, 223, 135, 0.14);
 }
 
 .cardImg {

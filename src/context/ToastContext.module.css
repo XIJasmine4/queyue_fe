@@ -19,7 +19,7 @@
   padding: 10px 18px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 12px 30px rgba(77, 61, 45, 0.14);
+  box-shadow: 0 12px 30px rgba(69, 104, 59, 0.14);
   font-size: 14px;
   font-weight: 500;
   color: var(--color-text-strong);
@@ -35,7 +35,7 @@
 
 .success .dot {
   background: var(--color-success);
-  box-shadow: 0 0 0 4px rgba(18, 192, 123, 0.16);
+  box-shadow: 0 0 0 4px rgba(86, 199, 123, 0.16);
 }
 
 .error .dot {
@@ -45,7 +45,7 @@
 
 .info .dot {
   background: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(154, 97, 54, 0.16);
+  box-shadow: 0 0 0 4px rgba(165, 223, 135, 0.16);
 }
 
 @keyframes toast-in {

@@ -21,6 +21,8 @@ export interface ShopType {
 /** 店铺 */
 export interface Shop {
   id: number;
+  ownerUserId?: number;
+  businessStatus?: number;
   name: string;
   typeId: number;
   images: string;
@@ -38,6 +40,152 @@ export interface Shop {
   distance?: number;
 }
 
+/** 店铺类型 */
+export interface ShopType {
+  id: number;
+  name: string;
+  icon: string;
+  sort: number;
+}
+
+export interface ShopApplication {
+  id: number;
+  applyType?: number;
+  applicantUserId: number;
+  targetShopId?: number | null;
+  name: string;
+  typeId: number;
+  images: string;
+  area?: string | null;
+  address: string;
+  x?: number | null;
+  y?: number | null;
+  avgPrice?: number | null;
+  openHours?: string | null;
+  auditStatus: number;
+  rejectReason?: string | null;
+  auditedBy?: number | null;
+  auditedTime?: string | null;
+  approvedShopId?: number | null;
+  createTime: string;
+  updateTime?: string;
+}
+
+export interface Product {
+  id: number;
+  shopId: number;
+  createdBy?: number;
+  name: string;
+  description?: string | null;
+  images?: string | null;
+  price: number;
+  stock: number;
+  status: number;
+  createTime?: string;
+  updateTime?: string;
+  /** 商品 Feed 补充的发布者和店铺展示字段 */
+  creatorName?: string;
+  creatorIcon?: string;
+  shopName?: string;
+  /** 当前登录用户是否收藏该商品 */
+  faved?: boolean;
+  /** 商品收藏总数 */
+  favorites?: number;
+}
+
+export interface ProductDetail extends Omit<Product, "createdBy" | "creatorName" | "creatorIcon"> {
+  shopImages?: string | null;
+  shopAddress?: string | null;
+  shopOpenHours?: string | null;
+  favorites: number;
+  faved: boolean;
+}
+
+/** 商品普通页码分页返回 */
+export interface ProductFeedPageResponse {
+  items: Product[];
+  page: number;
+  size: number;
+  hasMore: boolean;
+}
+
+/** 收藏/取消收藏商品的最终状态 */
+export interface ProductFavoriteActionResult {
+  productId: number;
+  active: boolean;
+  changed: boolean;
+  count: number;
+}
+
+export interface ProductApplication {
+  id: number;
+  applicantUserId: number;
+  shopId: number;
+  name: string;
+  description?: string | null;
+  images?: string | null;
+  price: number;
+  stock: number;
+  auditStatus: number;
+  rejectReason?: string | null;
+  auditedBy?: number | null;
+  auditedTime?: string | null;
+  approvedProductId?: number | null;
+  createTime: string;
+  updateTime?: string;
+}
+
+export interface ShopApplyPayload {
+  name: string;
+  typeId: number;
+  imageKeys: string[];
+  area?: string;
+  address: string;
+  avgPrice?: number | null;
+  openHours?: string;
+}
+
+export interface ShopAuditPayload {
+  approved: boolean;
+  x?: number | null;
+  y?: number | null;
+  reason?: string;
+}
+
+export interface ProductApplyPayload {
+  name: string;
+  description?: string;
+  imageKeys: string[];
+  price: number;
+  stock: number;
+}
+
+export interface SimpleAuditPayload {
+  approved: boolean;
+  reason?: string;
+}
+
+export interface VoucherCreatePayload {
+  title: string;
+  subTitle?: string;
+  rules?: string;
+  payValue: number;
+  actualValue: number;
+  productId?: number | null;
+}
+
+export interface SeckillVoucherCreatePayload {
+  title: string;
+  subTitle?: string;
+  rules?: string;
+  payValue: number;
+  actualValue: number;
+  productId?: number | null;
+  stock: number;
+  beginTime: string;
+  endTime: string;
+}
+
 /** 探店笔记 */
 export interface Blog {
   id: number;
@@ -47,6 +195,7 @@ export interface Blog {
   name?: string;
   /** 当前登录用户是否点赞（未登录时后端不返回） */
   isLike?: boolean;
+  faved?: boolean;
   /** 当前登录用户是否已关注作者（未登录时后端不返回） */
   followed?: boolean;
   title: string;
@@ -61,6 +210,7 @@ export interface Blog {
   /** 详情接口返回：正文访问 URL，前端 fetch 获取文本 */
   contentUrl?: string;
   liked: number;
+  favorites: number;
   comments: number;
   /** 0=草稿 1=已发布 */
   status?: number;
@@ -69,11 +219,36 @@ export interface Blog {
   updateTime: string;
 }
 
+export interface CounterActionResult {
+  blogId: number;
+  active: boolean;
+  changed: boolean;
+  count: number;
+}
+
+export interface FollowActionResult {
+  targetUserId: number;
+  following: boolean;
+  changed: boolean;
+}
+
 /** 登录用户信息（UserDTO） */
 export interface UserDTO {
   id: number;
   nickName: string;
-  icon: string;
+  avatar: string;
+  role?: number;
+  email?: string | null;
+  bio?: string | null;
+  qyId?: string | null;
+  gender?: string | null;
+  birthday?: string | null;
+  school?: string | null;
+  tagsJson?: string | null;
+  fans?: number;
+  followee?: number;
+  credits?: number;
+  level?: number;
 }
 
 /** 用户完整信息（/user/{id} 约定返回） */
@@ -84,15 +259,20 @@ export interface User extends UserDTO {
 
 /** 用户详情（UserInfo） */
 export interface UserInfo {
-  userId: number;
-  city: string;
-  introduce: string;
-  fans: number;
-  followee: number;
-  gender: boolean;
-  birthday: string;
-  credits: number;
-  level: boolean;
+  id: number;
+  nickName: string;
+  avatar: string;
+  email?: string | null;
+  bio?: string | null;
+  qyId?: string | null;
+  gender?: string | null;
+  birthday?: string | null;
+  school?: string | null;
+  tagsJson?: string | null;
+  fans?: number;
+  followee?: number;
+  credits?: number;
+  level?: number;
   createTime?: string;
   updateTime?: string;
 }
@@ -101,6 +281,8 @@ export interface UserInfo {
 export interface Voucher {
   id: number;
   shopId: number;
+  createdBy?: number;
+  productId?: number | null;
   title: string;
   subTitle: string;
   rules: string;
@@ -123,6 +305,14 @@ export interface ScrollResult {
   list: Blog[];
   minTime: number;
   offset: number;
+}
+
+/** 普通页码分页返回（我的收藏等接口） */
+export interface FeedPageResponse {
+  items: Blog[];
+  page: number;
+  size: number;
+  hasMore: boolean;
 }
 
 /** 登录表单（手机号 + 验证码 或 手机号 + 密码） */

@@ -1,27 +1,30 @@
 /**
  * 雀跃主题色板
- * 主色：焦糖（caramel brown），辅色：奶油白（cream）与蜜金（honey amber）
+ * 主色：青苹果绿，辅色：纯白与浅苹果绿
  */
 export const colors = {
-  primary: "#9a6136",
-  primaryStrong: "#7a4a26",
-  primaryLight: "#c99a6b",
-  primarySoft: "#f5ead9",
-  yellow: "#fbbf24",
-  yellowStrong: "#b45309",
-  yellowSoft: "#fdf0cd",
-  price: "#d97706",
-  success: "#12c07b",
+  primary: "#a5df87",
+  primaryStrong: "#83c76a",
+  primaryLight: "#c8efb0",
+  primarySoft: "#f1faeb",
+  orange: "#ffb85c",
+  orangeStrong: "#b76516",
+  orangeSoft: "#fff4df",
+  yellow: "#c8e69a",
+  yellowStrong: "#7ca94a",
+  yellowSoft: "#f5faed",
+  price: "#6f9f3b",
+  success: "#56c77b",
   warning: "#ffb13d",
   danger: "#ff6b6b",
   surface: "#ffffff",
-  surfaceSoft: "#faf5ec",
-  surfaceMuted: "#f0e5d5",
-  textStrong: "#33261a",
-  text: "#4d3d2d",
-  textMuted: "#8b7a66",
-  border: "rgba(154, 97, 54, 0.3)",
-  divider: "rgba(77, 61, 45, 0.08)"
+  surfaceSoft: "#f9fdf6",
+  surfaceMuted: "#edf7e5",
+  textStrong: "#31552c",
+  text: "#45683b",
+  textMuted: "#87a27d",
+  border: "rgba(165, 223, 135, 0.3)",
+  divider: "rgba(69, 104, 59, 0.08)"
 };
 
 export const radii = {
@@ -33,9 +36,9 @@ export const radii = {
 };
 
 export const shadows = {
-  card: "0 16px 42px rgba(77, 61, 45, 0.08)",
-  soft: "0 14px 32px rgba(154, 97, 54, 0.18)",
-  yellow: "0 12px 28px rgba(251, 191, 36, 0.22)"
+  card: "0 16px 42px rgba(69, 104, 59, 0.08)",
+  soft: "0 14px 32px rgba(165, 223, 135, 0.18)",
+  yellow: "0 12px 28px rgba(200, 230, 154, 0.22)"
 };
 
 export const layout = {

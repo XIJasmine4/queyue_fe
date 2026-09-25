@@ -2,7 +2,7 @@
   min-width: 76px;
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(154, 97, 54, 0.35);
+  border: 1px solid rgba(165, 223, 135, 0.35);
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
   color: #fff;
   font-size: 13px;
@@ -24,7 +24,7 @@
 .following {
   background: #fff;
   color: var(--color-primary-strong);
-  border-color: rgba(154, 97, 54, 0.35);
+  border-color: rgba(165, 223, 135, 0.35);
 }
 
 .following:hover:not(:disabled) {

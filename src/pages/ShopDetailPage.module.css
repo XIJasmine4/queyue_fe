@@ -9,11 +9,12 @@
 
 .infoCard,
 .voucherSection,
+.productSection,
 .commentSection {
   padding: 24px 26px;
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 10px 26px rgba(77, 61, 45, 0.06);
+  box-shadow: 0 10px 26px rgba(69, 104, 59, 0.06);
 }
 
 .titleRow {
@@ -114,12 +115,12 @@
 }
 
 .ticketIcon {
-  background: linear-gradient(135deg, #9a6136, #7a4a26);
+  background: linear-gradient(135deg, #a5df87, #83c76a);
 }
 
 .chatIcon {
-  background: linear-gradient(135deg, #ffd34d, #fbbf24);
-  color: #4d3a00;
+  background: linear-gradient(135deg, var(--color-orange-soft), #ffd28f);
+  color: var(--color-orange-strong);
 }
 
 .demoNote {
@@ -139,7 +140,7 @@
   gap: 16px;
   padding: 18px 20px;
   border-radius: 18px;
-  border: 1px solid rgba(154, 97, 54, 0.16);
+  border: 1px solid rgba(165, 223, 135, 0.16);
   background: linear-gradient(120deg, var(--color-primary-soft) 0%, #fff 46%, var(--color-yellow-soft) 100%);
 }
 
@@ -214,14 +215,14 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 8px 18px rgba(154, 97, 54, 0.24);
+  box-shadow: 0 8px 18px rgba(165, 223, 135, 0.24);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .seckillBtn:hover:not(:disabled),
 .buyBtn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 12px 24px rgba(154, 97, 54, 0.3);
+  box-shadow: 0 12px 24px rgba(165, 223, 135, 0.3);
 }
 
 .disabledBtn {
@@ -231,9 +232,9 @@
 }
 
 .buyBtn {
-  background: linear-gradient(135deg, #ffd34d 0%, #fbbf24 100%);
-  color: #4d3a00;
-  box-shadow: 0 8px 18px rgba(251, 191, 36, 0.3);
+  background: linear-gradient(135deg, #d2f1bd 0%, #c8e69a 100%);
+  color: #54743e;
+  box-shadow: 0 8px 18px rgba(200, 230, 154, 0.3);
 }
 
 .stock {
@@ -250,6 +251,81 @@
   color: var(--color-text-muted);
 }
 
+.productList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.productBox {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(165, 223, 135, 0.16);
+  background: var(--color-surface-soft);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.productBox:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(165, 223, 135, 0.14);
+}
+
+.productImg {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.productImg > * {
+  height: 100%;
+}
+
+.productBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.productName {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-strong);
+}
+
+.productDesc {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.productMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.productPrice b {
+  font-size: 18px;
+  color: var(--color-price);
+}
+
+.productStock {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
 .tagList {
   display: flex;
   flex-wrap: wrap;
@@ -261,7 +337,7 @@
   padding: 5px 12px;
   border-radius: 999px;
   background: var(--color-surface-soft);
-  border: 1px solid rgba(154, 97, 54, 0.16);
+  border: 1px solid rgba(165, 223, 135, 0.16);
   font-size: 12px;
   color: var(--color-text);
 }

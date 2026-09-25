@@ -8,7 +8,7 @@ type RatingProps = {
   size?: number;
 };
 
-/** 星级评分（支持半星展示），蜜金主题 */
+/** 星级评分（支持半星展示），青苹果绿主题 */
 const Rating = ({ value, showScore = false, size = 14 }: RatingProps) => {
   const clamped = Math.max(0, Math.min(5, value));
   const percent = (clamped / 5) * 100;

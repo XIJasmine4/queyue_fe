@@ -1,0 +1,260 @@
+.tabs {
+  display: flex;
+  gap: 8px;
+  padding: 16px 0 4px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  border: 1px solid rgba(165, 223, 135, 0.3);
+  background: #ffffff;
+  color: #87a27d;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tab:hover {
+  border-color: #a5df87;
+  color: #a5df87;
+}
+
+.tabActive {
+  background: #a5df87;
+  border-color: #a5df87;
+  color: #ffffff;
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 0 4px;
+}
+
+.filterRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.filterRow + .filterRow {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(69, 104, 59, 0.12);
+}
+
+.filter {
+  border: 1px solid rgba(69, 104, 59, 0.12);
+  background: #ffffff;
+  color: #87a27d;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.filterActive {
+  background: #f1faeb;
+  border-color: #a5df87;
+  color: #83c76a;
+}
+
+.auditBox {
+  margin-top: 12px;
+  background: #fbfffa;
+  border: 1px solid rgba(165, 223, 135, 0.3);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auditTitle {
+  font-size: 15px;
+  color: #31552c;
+}
+
+.auditField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #87a27d;
+}
+
+.auditField input,
+.auditField textarea {
+  border: 1px solid rgba(165, 223, 135, 0.3);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: #31552c;
+  background: #ffffff;
+  outline: none;
+  resize: vertical;
+}
+
+.auditField input:focus,
+.auditField textarea:focus {
+  border-color: #a5df87;
+}
+
+.auditActions {
+  display: flex;
+  gap: 10px;
+}
+
+.list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(69, 104, 59, 0.1);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 16px 42px rgba(69, 104, 59, 0.06);
+}
+
+.rowBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: #45683b;
+  min-width: 0;
+}
+
+.rowBody b {
+  font-size: 15px;
+  color: #31552c;
+}
+
+.rowSide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badgePending {
+  background: #f5faed;
+  color: #7ca94a;
+}
+
+.badgeOk {
+  background: rgba(86, 199, 123, 0.12);
+  color: #3c9f3f;
+}
+
+.badgeReject {
+  background: rgba(255, 107, 107, 0.12);
+  color: #d94f4f;
+}
+
+.okBtn {
+  background: #56c77b;
+  border: none;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.okBtn:hover {
+  background: #3c9f3f;
+}
+
+.okBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rejectBtn {
+  background: #ffffff;
+  border: 1px solid rgba(255, 107, 107, 0.6);
+  color: #d94f4f;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.rejectBtn:hover {
+  background: rgba(255, 107, 107, 0.08);
+}
+
+.ghostBtn {
+  background: #ffffff;
+  border: 1px solid rgba(165, 223, 135, 0.3);
+  color: #a5df87;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ghostBtn:hover {
+  border-color: #a5df87;
+  background: #f9fdf6;
+}
+
+.muted {
+  color: #87a27d;
+}
+
+.ok {
+  color: #3c9f3f;
+}
+
+.reject {
+  color: #d94f4f;
+}
+
+.moreRow {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0 4px;
+  font-size: 13px;
+}
+
+.refreshBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(165, 223, 135, 0.3);
+  background: #ffffff;
+  color: #a5df87;
+  border-radius: 10px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.refreshBtn:hover {
+  border-color: #a5df87;
+  background: #f9fdf6;
+}
