@@ -11,12 +11,13 @@ import EmptyState from "@/components/common/EmptyState";
 import { blogService } from "@/services/blogService";
 import { productService } from "@/services/productService";
 import { userService } from "@/services/userService";
+import { followService } from "@/services/followService";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { formatDate } from "@/utils/format";
 import { AddIcon, ChatIcon, ClockIcon, CloseIcon, EditIcon, LikeIcon, LocationIcon, LogoutIcon, RefreshIcon, StarIcon, UserIcon } from "@/components/icons/Icon";
-import type { Blog, Product, SignCount, UserInfo } from "@/types";
+import type { Blog, Product, RelationCounts } from "@/types";
 import styles from "./ProfilePage.module.css";
 
 type TabKey = "blogs" | "follow" | "favorites" | "productFavorites";
@@ -24,16 +25,22 @@ type TabKey = "blogs" | "follow" | "favorites" | "productFavorites";
 const ProfilePage = () => {
   const navigate = useNavigate();
   const toast = useToast();
-  const { user, loading: authLoading, logout } = useAuth();
+  const {
+    user,
+    userInfo: info,
+    signCount,
+    loading: authLoading,
+    logout,
+    refreshUserInfo,
+    refreshSignCount
+  } = useAuth();
 
   const [activeTab, setActiveTab] = useState<TabKey>("blogs");
-  const [info, setInfo] = useState<UserInfo | null>(null);
+  const [relationCounts, setRelationCounts] = useState<RelationCounts | null>(null);
 
   // 我的笔记
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [blogsLoading, setBlogsLoading] = useState(false);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
-  const [editingBlogId, setEditingBlogId] = useState<number | null>(null);
 
   // 关注动态（滚动分页）
   const [feed, setFeed] = useState<Blog[]>([]);
@@ -96,10 +103,10 @@ const ProfilePage = () => {
   }, [moreOpen]);
 
   // 签到
-  const [signToday, setSignToday] = useState(false);
-  const [signStreak, setSignStreak] = useState(0);
-  const [signMonthDays, setSignMonthDays] = useState(0);
   const [signLoading, setSignLoading] = useState(false);
+  const signToday = signCount?.today ?? false;
+  const signStreak = signCount?.streak ?? 0;
+  const signMonthDays = signCount?.monthDays ?? 0;
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -109,11 +116,15 @@ const ProfilePage = () => {
 
   const loadInfo = useCallback(async () => {
     if (!user) return;
+    await refreshUserInfo();
+  }, [refreshUserInfo, user]);
+
+  const loadRelationCounts = useCallback(async () => {
+    if (!user) return;
     try {
-      const data = await userService.info(user.id);
-      setInfo(data);
+      setRelationCounts(await followService.counter(user.id));
     } catch {
-      setInfo(null);
+      setRelationCounts(null);
     }
   }, [user]);
 
@@ -130,47 +141,12 @@ const ProfilePage = () => {
     }
   }, [toast]);
 
-  /** 删除笔记：调后端软删除接口（进回收站，7天内可恢复） */
-  const handleDeleteBlog = async (blog: Blog) => {
-    if (deletingId !== null) return;
-    const label = blog.status === 0 ? "草稿" : "笔记";
-    if (!window.confirm(`确定删除这篇${label}吗？删除后进入回收站，7天内可恢复`)) return;
-    setDeletingId(blog.id);
-    try {
-      await blogService.remove(blog.id);
-      setBlogs(prev => prev.filter(b => b.id !== blog.id));
-      toast.success("已移入回收站");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "删除失败");
-    } finally {
-      setDeletingId(null);
-    }
-  };
-
-  // 签到状态（today=今日是否已签；streak=连续天数，今日未签时为截至昨天；monthDays=本月累计已签）
-  const loadSignCount = useCallback(async () => {
-    if (!user) return;
-    try {
-      const data = await userService.signCount();
-      setSignToday(data?.today ?? false);
-      setSignStreak(data?.streak ?? 0);
-      setSignMonthDays(data?.monthDays ?? 0);
-    } catch {
-      setSignToday(false);
-      setSignStreak(0);
-      setSignMonthDays(0);
-    }
-  }, [user]);
-
   const handleSign = async () => {
     if (signLoading || signToday) return;
     setSignLoading(true);
     try {
       await userService.sign();
-      const data = await userService.signCount();
-      setSignToday(data?.today ?? true);
-      setSignStreak(data?.streak ?? 1);
-      setSignMonthDays(data?.monthDays ?? 1);
+      const data = await refreshSignCount(true);
       toast.success(`签到成功，已连续签到 ${data?.streak ?? 1} 天`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "签到失败");
@@ -182,9 +158,10 @@ const ProfilePage = () => {
   useEffect(() => {
     if (!user) return;
     void loadInfo();
+    void loadRelationCounts();
     void loadMyBlogs();
-    void loadSignCount();
-  }, [user, loadInfo, loadMyBlogs, loadSignCount]);
+    void refreshSignCount();
+  }, [user, loadInfo, loadRelationCounts, loadMyBlogs, refreshSignCount]);
 
   // 关注动态：clear 时重置滚动分页参数（对应 hmdp 前端 queryBlogsOfFollow 逻辑）
   const feedLoadingRef = useRef(false);
@@ -352,9 +329,9 @@ const ProfilePage = () => {
   }
 
   const stats = [
-    { label: "粉丝", value: info?.fans ?? 0, icon: <UserIcon size={15} />, tint: styles.statCyan },
-    { label: "关注", value: info?.followee ?? 0, icon: <AddIcon size={15} />, tint: styles.statGreen },
-    { label: "积分", value: info?.credits ?? 0, icon: <StarIcon size={15} />, tint: styles.statSky }
+    { label: "粉丝", value: relationCounts?.fans ?? 0, icon: <UserIcon size={15} />, tint: styles.statCyan, path: `/user/${user.id}/followers` },
+    { label: "关注", value: relationCounts?.followee ?? 0, icon: <AddIcon size={15} />, tint: styles.statGreen, path: `/user/${user.id}/following` },
+    { label: "积分", value: info?.credits ?? 0, icon: <StarIcon size={15} />, tint: styles.statSky, path: null }
   ];
 
   const header = (
@@ -426,13 +403,22 @@ const ProfilePage = () => {
           </div>
         </div>
         <div className={styles.stats}>
-          {stats.map(stat => (
-            <div key={stat.label} className={styles.statBox}>
-              <span className={`${styles.statIcon} ${stat.tint}`}>{stat.icon}</span>
-              <b>{stat.value}</b>
-              <span>{stat.label}</span>
-            </div>
-          ))}
+          {stats.map(stat => {
+            const content = (
+              <>
+                <span className={`${styles.statIcon} ${stat.tint}`}>{stat.icon}</span>
+                <b>{stat.value}</b>
+                <span>{stat.label}</span>
+              </>
+            );
+            return stat.path ? (
+              <button key={stat.label} type="button" className={`${styles.statBox} ${styles.statLink}`} onClick={() => navigate(stat.path)}>
+                {content}
+              </button>
+            ) : (
+              <div key={stat.label} className={styles.statBox}>{content}</div>
+            );
+          })}
         </div>
       </section>
 
@@ -532,10 +518,10 @@ const ProfilePage = () => {
             <div className={styles.blogList}>
               {blogs.map(blog => (
                 <div key={blog.id} className={styles.blogRow}>
-                  <button
-                    type="button"
-                    className={styles.blogMain}
-                    onClick={() => navigate(blog.status === 0 ? `/blog/new?id=${blog.id}` : `/blog/${blog.id}`)}
+                <button
+                  type="button"
+                  className={styles.blogMain}
+                  onClick={() => navigate(`/blog/${blog.id}`)}
                   >
                     <div className={styles.blogThumb}>
                       <Thumb src={blog.coverUrl || (blog.images || "").split(",")[0]} alt={blog.title} kind="blog" />
@@ -554,38 +540,15 @@ const ProfilePage = () => {
                     </div>
                   </button>
                   <div className={styles.blogActions}>
-                    {editingBlogId === blog.id ? (
-                      <>
-                        <button
-                          type="button"
-                          className={styles.blogDelete}
-                          onClick={() => void handleDeleteBlog(blog)}
-                          disabled={deletingId !== null}
-                          aria-label="删除笔记"
-                          title="删除（移入回收站）"
-                        >
-                          {deletingId === blog.id ? "删除中..." : "删除"}
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.blogCancel}
-                          onClick={() => setEditingBlogId(null)}
-                          disabled={deletingId !== null}
-                        >
-                          取消
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        className={styles.blogEdit}
-                        onClick={() => setEditingBlogId(blog.id)}
-                        aria-label="编辑笔记操作"
-                        title="显示删除操作"
-                      >
-                        编辑
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className={styles.blogEdit}
+                      onClick={() => navigate(`/blog/new?id=${blog.id}`)}
+                      aria-label={`编辑笔记：${blog.title || "未命名笔记"}`}
+                      title="继续编辑"
+                    >
+                      编辑
+                    </button>
                   </div>
                 </div>
               ))}

@@ -36,7 +36,7 @@ const daysInMonth = (year: string, month: string) => {
 const EditProfilePage = () => {
   const navigate = useNavigate();
   const toast = useToast();
-  const { user, loading: authLoading, refreshUser } = useAuth();
+  const { user, userInfo, loading: authLoading, refreshUser, refreshUserInfo } = useAuth();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -63,8 +63,7 @@ const EditProfilePage = () => {
     setAvatar(user.avatar || "");
     setNickName(user.nickName || "");
     let cancelled = false;
-    userService
-      .info(user.id)
+    refreshUserInfo()
       .then(data => {
         if (cancelled || !data) return;
         setIntroduce(data.bio || "");
@@ -81,7 +80,7 @@ const EditProfilePage = () => {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [refreshUserInfo, user]);
 
   if (authLoading || !user) {
     return null;
@@ -124,6 +123,7 @@ const EditProfilePage = () => {
       const updatedUser = await userService.uploadAvatar(file);
       setAvatar(updatedUser.avatar || "");
       await refreshUser();
+      await refreshUserInfo(true);
       toast.success("头像更新成功");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "头像上传失败");
@@ -158,7 +158,7 @@ const EditProfilePage = () => {
         gender: gender || undefined,
         birthday
       });
-      await refreshUser();
+      await Promise.all([refreshUser(), refreshUserInfo(true)]);
       toast.success("保存成功");
       navigate("/profile");
     } catch (err) {

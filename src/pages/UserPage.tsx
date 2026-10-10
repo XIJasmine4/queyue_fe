@@ -13,7 +13,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { formatDate } from "@/utils/format";
 import { ChatIcon, LikeIcon, StarIcon, UserIcon } from "@/components/icons/Icon";
-import type { Blog, UserDTO, UserInfo } from "@/types";
+import type { Blog, RelationCounts, UserDTO, UserInfo } from "@/types";
 import styles from "./UserPage.module.css";
 
 type TabKey = "blogs" | "common";
@@ -27,17 +27,17 @@ const UserPage = () => {
   const userId = Number(id);
 
   const [info, setInfo] = useState<UserInfo | null>(null);
+  const [counts, setCounts] = useState<RelationCounts | null>(null);
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [commonFollows, setCommonFollows] = useState<UserDTO[]>([]);
   const [activeTab, setActiveTab] = useState<TabKey>("blogs");
   const [notFound, setNotFound] = useState(false);
 
-  const loadInfo = async () => {
+  const loadCounts = async () => {
     try {
-      const data = await userService.info(userId);
-      setInfo(data);
+      setCounts(await followService.counter(userId));
     } catch {
-      setInfo(null);
+      setCounts(null);
     }
   };
 
@@ -45,8 +45,7 @@ const UserPage = () => {
     if (!userId) return;
     let cancelled = false;
 
-    userService
-      .info(userId)
+    userService.info(userId)
       .then(data => {
         if (cancelled) return;
         if (!data) {
@@ -57,6 +56,14 @@ const UserPage = () => {
       })
       .catch(() => {
         if (!cancelled) setNotFound(true);
+      });
+
+    followService.counter(userId)
+      .then(data => {
+        if (!cancelled) setCounts(data ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setCounts(null);
       });
 
     blogService
@@ -112,17 +119,24 @@ const UserPage = () => {
             <span className={styles.city}>{info?.school || "杭州"}</span>
             <p className={styles.introduce}>{info?.bio || "这个人很懒，什么都没有留下"}</p>
           </div>
-          {!isSelf ? <FollowButton userId={userId} onChanged={() => void loadInfo()} /> : null}
+          {!isSelf ? (
+            <FollowButton
+              userId={userId}
+              onChanged={() => {
+                void loadCounts();
+              }}
+            />
+          ) : null}
         </div>
         <div className={styles.stats}>
-          <div className={styles.statBox}>
-            <b>{info?.fans ?? 0}</b>
+          <button type="button" className={`${styles.statBox} ${styles.statLink}`} onClick={() => navigate(`/user/${userId}/followers`)}>
+            <b>{counts?.fans ?? 0}</b>
             <span>粉丝</span>
-          </div>
-          <div className={styles.statBox}>
-            <b>{info?.followee ?? 0}</b>
+          </button>
+          <button type="button" className={`${styles.statBox} ${styles.statLink}`} onClick={() => navigate(`/user/${userId}/following`)}>
+            <b>{counts?.followee ?? 0}</b>
             <span>关注</span>
-          </div>
+          </button>
         </div>
       </section>
 

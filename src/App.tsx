@@ -14,6 +14,7 @@ import ProfilePage from "./pages/ProfilePage";
 import EditProfilePage from "./pages/EditProfilePage";
 import RecycleBinPage from "./pages/RecycleBinPage";
 import UserPage from "./pages/UserPage";
+import RelationListPage from "./pages/RelationListPage";
 import MerchantCenterPage from "./pages/MerchantCenterPage";
 import AdminCenterPage from "./pages/AdminCenterPage";
 
@@ -45,6 +46,8 @@ function App() {
         <Route path="/profile/edit" element={<EditProfilePage />} />
         <Route path="/profile/recycle-bin" element={<RecycleBinPage />} />
         <Route path="/user/:id" element={<UserPage />} />
+        <Route path="/user/:id/following" element={<RelationListPage mode="following" />} />
+        <Route path="/user/:id/followers" element={<RelationListPage mode="followers" />} />
         <Route path="/merchant" element={<MerchantCenterPage />} />
         <Route path="/admin" element={<AdminCenterPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

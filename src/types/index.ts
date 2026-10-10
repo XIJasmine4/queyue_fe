@@ -232,6 +232,37 @@ export interface FollowActionResult {
   changed: boolean;
 }
 
+/** 新版关系模块：当前用户与目标用户的双向关注关系 */
+export interface RelationStatus {
+  userId: number;
+  otherUserId: number;
+  following: boolean;
+  followedBy: boolean;
+  mutual: boolean;
+}
+
+/** 用户关注数和粉丝数 */
+export interface RelationCounts {
+  followee: number;
+  fans: number;
+}
+
+/** 关注列表中的轻量用户信息 */
+export interface RelationUser {
+  id: number;
+  nickName: string;
+  avatar?: string | null;
+  bio?: string | null;
+}
+
+/** 关注/粉丝 offset 分页结果 */
+export interface RelationPageResponse {
+  items: RelationUser[];
+  offset: number;
+  limit: number;
+  hasMore: boolean;
+}
+
 /** 登录用户信息（UserDTO） */
 export interface UserDTO {
   id: number;
@@ -245,8 +276,6 @@ export interface UserDTO {
   birthday?: string | null;
   school?: string | null;
   tagsJson?: string | null;
-  fans?: number;
-  followee?: number;
   credits?: number;
   level?: number;
 }
@@ -269,8 +298,6 @@ export interface UserInfo {
   birthday?: string | null;
   school?: string | null;
   tagsJson?: string | null;
-  fans?: number;
-  followee?: number;
   credits?: number;
   level?: number;
   createTime?: string;

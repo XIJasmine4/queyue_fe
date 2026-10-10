@@ -119,15 +119,7 @@ const BlogDetailPage = () => {
 
   const isSelf = !!user && !!blog && user.id === blog.userId;
 
-  const header = (
-    <PageHeader
-      title="笔记详情"
-      back
-      right={
-        <button type="button" className={styles.shareBtn}>···</button>
-      }
-    />
-  );
+  const header = <PageHeader title="笔记详情" back />;
 
   return (
     <AppLayout variant="cardless" header={header}>

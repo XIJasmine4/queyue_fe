@@ -33,8 +33,11 @@ const BlogEditPage = () => {
 
   const coverInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const statusMenuRef = useRef<HTMLDivElement>(null);
+  const statusButtonRef = useRef<HTMLButtonElement>(null);
 
   const [blogId, setBlogId] = useState<number | null>(null);
+  const [blogStatus, setBlogStatus] = useState<number | null>(null);
   const [loadingDraft, setLoadingDraft] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -43,6 +46,8 @@ const BlogEditPage = () => {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+  const [statusChanging, setStatusChanging] = useState(false);
   // 上次确认后的正文正式区 key（blogs/ 前缀）；仅在 confirm 成功后更新
   const [confirmedContentKey, setConfirmedContentKey] = useState<string | undefined>(undefined);
   // 上次成功保存时的正文 SHA-256；加载草稿时用已保存正文做种子，避免首存就重传
@@ -57,6 +62,28 @@ const BlogEditPage = () => {
     }
   }, [authLoading, user, navigate, editId]);
 
+  useEffect(() => {
+    if (!statusMenuOpen) return;
+
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !statusMenuRef.current?.contains(event.target)) {
+        setStatusMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setStatusMenuOpen(false);
+      statusButtonRef.current?.focus();
+    };
+
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [statusMenuOpen]);
+
   // 进入页面：仅编辑模式加载草稿；新建模式不做任何事（懒创建）
   useEffect(() => {
     if (authLoading || !user) return;
@@ -66,6 +93,7 @@ const BlogEditPage = () => {
       try {
         const draft = await blogService.byId(editId);
         setBlogId(draft.id);
+        setBlogStatus(draft.status ?? 0);
         setTitle(draft.title || "");
         setCover(draft.coverUrl ? { url: draft.coverUrl, objectKey: urlToKey(draft.coverUrl) } : null);
         setPicList(
@@ -307,20 +335,114 @@ const BlogEditPage = () => {
     }
   };
 
+  /** 已发布笔记保存修改：后端保存接口会先置为草稿，因此保存后立即重新发布。 */
+  const savePublishedChanges = async () => {
+    if (statusChanging || !blogId) return;
+    if (!title.trim()) {
+      toast.error("请填写标题");
+      return;
+    }
+    setStatusMenuOpen(false);
+    setStatusChanging(true);
+    let savedAsDraft = false;
+    try {
+      const contentHash = await computeSha256(content);
+      if (!isDirty(contentHash)) {
+        toast.success("内容没有修改");
+        return;
+      }
+      const payload = await buildPayload(blogId, contentHash);
+      await blogService.saveDraft(payload);
+      savedAsDraft = true;
+      await blogService.publish(blogId);
+      savedSnapshotRef.current = { title: payload.title, images: payload.images, coverUrl: payload.coverUrl };
+      lastContentHashRef.current = contentHash;
+      setBlogStatus(1);
+      toast.success("修改已保存，笔记保持发布状态");
+    } catch (err) {
+      if (savedAsDraft) {
+        setBlogStatus(0);
+        toast.error("修改已保存为草稿，但重新发布失败，请点击发布重试");
+      } else {
+        toast.error(err instanceof Error ? err.message : "保存修改失败");
+      }
+    } finally {
+      setStatusChanging(false);
+    }
+  };
+
+  /** 用户明确选择后，保存当前内容并把已发布笔记转换为草稿。 */
+  const convertToDraft = async () => {
+    if (statusChanging || !blogId) return;
+    if (!window.confirm("确定将这篇已发布笔记转为草稿吗？转换后将不再公开展示。")) return;
+    setStatusMenuOpen(false);
+    setStatusChanging(true);
+    try {
+      const contentHash = await computeSha256(content);
+      const payload = await buildPayload(blogId, contentHash);
+      await blogService.saveDraft(payload);
+      savedSnapshotRef.current = { title: payload.title, images: payload.images, coverUrl: payload.coverUrl };
+      lastContentHashRef.current = contentHash;
+      setBlogStatus(0);
+      toast.success("已转为草稿");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "转为草稿失败");
+    } finally {
+      setStatusChanging(false);
+    }
+  };
+
+  const isPublishedEdit = Boolean(editId && blogStatus === 1);
+
   const header = (
     <PageHeader
       title="发笔记"
       subtitle="分享你的生活与知识"
       back
       right={
-        <div className={styles.headerBtns}>
-          <button type="button" className={styles.draftBtn} onClick={() => void saveDraft()} disabled={saving || publishing}>
-            {saving ? "保存中..." : "保存草稿"}
-          </button>
-          <button type="button" className={styles.publishBtn} onClick={() => void publish()} disabled={publishing || saving}>
-            {publishing ? "发布中..." : "发布"}
-          </button>
-        </div>
+        isPublishedEdit ? (
+          <div
+            ref={statusMenuRef}
+            className={styles.statusMenu}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setStatusMenuOpen(false);
+            }}
+          >
+            <button
+              ref={statusButtonRef}
+              type="button"
+              className={styles.statusButton}
+              aria-expanded={statusMenuOpen}
+              aria-controls="blog-status-actions"
+              onClick={() => setStatusMenuOpen(open => !open)}
+              disabled={statusChanging || loadingDraft}
+            >
+              <span aria-hidden="true">•••</span>
+              {statusChanging ? "处理中..." : "修改状态"}
+            </button>
+            {statusMenuOpen ? (
+              <div id="blog-status-actions" className={styles.statusPanel}>
+                <button type="button" className={styles.statusItem} onClick={() => void savePublishedChanges()}>
+                  <b>保存修改</b>
+                  <span>保存内容并保持发布</span>
+                </button>
+                <button type="button" className={`${styles.statusItem} ${styles.draftStatusItem}`} onClick={() => void convertToDraft()}>
+                  <b>转为草稿</b>
+                  <span>取消公开展示并继续编辑</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <div className={styles.headerBtns}>
+            <button type="button" className={styles.draftBtn} onClick={() => void saveDraft()} disabled={saving || publishing}>
+              {saving ? "保存中..." : "保存草稿"}
+            </button>
+            <button type="button" className={styles.publishBtn} onClick={() => void publish()} disabled={publishing || saving}>
+              {publishing ? "发布中..." : "发布"}
+            </button>
+          </div>
+        )
       }
     />
   );
