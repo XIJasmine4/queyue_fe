@@ -1,19 +1,19 @@
 import { useState } from "react";
-import { blogService } from "@/services/blogService";
+import { workService } from "@/services/workService";
 import { useToast } from "@/context/ToastContext";
 import { useAuth } from "@/context/AuthContext";
 import { StarIcon } from "@/components/icons/Icon";
 import styles from "./FavoriteButton.module.css";
 
 type FavoriteButtonProps = {
-  blogId: number;
+  workId: number;
   favorites: number;
   faved?: boolean;
   size?: "small" | "large";
-  onChanged?: (blog: { favorites: number; faved: boolean }) => void;
+  onChanged?: (work: { favorites: number; faved: boolean }) => void;
 };
 
-const FavoriteButton = ({ blogId, favorites, faved = false, size = "small", onChanged }: FavoriteButtonProps) => {
+const FavoriteButton = ({ workId, favorites, faved = false, size = "small", onChanged }: FavoriteButtonProps) => {
   const toast = useToast();
   const { user, loading } = useAuth();
   const [pending, setPending] = useState(false);
@@ -37,8 +37,8 @@ const FavoriteButton = ({ blogId, favorites, faved = false, size = "small", onCh
     setAnimation(target ? "favorite" : "unfavorite");
     try {
       const res = target
-        ? await blogService.favorite(blogId)
-        : await blogService.unfavorite(blogId);
+        ? await workService.favorite(workId)
+        : await workService.unfavorite(workId);
       onChanged?.({ favorites: res.count, faved: res.active });
     } catch (err) {
       setAnimation(null);

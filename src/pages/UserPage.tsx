@@ -3,20 +3,21 @@ import { useNavigate, useParams } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import PageHeader from "@/components/layout/PageHeader";
 import Avatar from "@/components/common/Avatar";
-import Thumb from "@/components/common/Thumb";
+import WorkCover from "@/components/common/WorkCover";
+import WorkTypeFilter from "@/components/common/WorkTypeFilter";
 import FollowButton from "@/components/common/FollowButton";
 import EmptyState from "@/components/common/EmptyState";
 import { userService } from "@/services/userService";
-import { blogService } from "@/services/blogService";
+import { workService } from "@/services/workService";
 import { followService } from "@/services/followService";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { formatDate } from "@/utils/format";
 import { ChatIcon, LikeIcon, StarIcon, UserIcon } from "@/components/icons/Icon";
-import type { Blog, RelationCounts, UserDTO, UserInfo } from "@/types";
+import type { Work, WorkType, RelationCounts, UserDTO, UserInfo } from "@/types";
 import styles from "./UserPage.module.css";
 
-type TabKey = "blogs" | "common";
+type TabKey = "works" | "common";
 
 const UserPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -28,9 +29,10 @@ const UserPage = () => {
 
   const [info, setInfo] = useState<UserInfo | null>(null);
   const [counts, setCounts] = useState<RelationCounts | null>(null);
-  const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [works, setWorks] = useState<Work[]>([]);
+  const [workFilter, setWorkFilter] = useState<WorkType | "">("");
   const [commonFollows, setCommonFollows] = useState<UserDTO[]>([]);
-  const [activeTab, setActiveTab] = useState<TabKey>("blogs");
+  const [activeTab, setActiveTab] = useState<TabKey>("works");
   const [notFound, setNotFound] = useState(false);
 
   const loadCounts = async () => {
@@ -66,19 +68,26 @@ const UserPage = () => {
         if (!cancelled) setCounts(null);
       });
 
-    blogService
-      .ofUser(userId, 1)
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    setWorks([]);
+    workService
+      .ofUser(userId, 1, workFilter || undefined)
       .then(data => {
-        if (!cancelled) setBlogs(data ?? []);
+        if (!cancelled) setWorks(data ?? []);
       })
       .catch(() => {
-        if (!cancelled) setBlogs([]);
+        if (!cancelled) setWorks([]);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, workFilter]);
 
   const loadCommonFollows = async () => {
     try {
@@ -144,10 +153,10 @@ const UserPage = () => {
         <div className={styles.tabs}>
           <button
             type="button"
-            className={activeTab === "blogs" ? `${styles.tab} ${styles.tabActive}` : styles.tab}
-            onClick={() => setActiveTab("blogs")}
+            className={activeTab === "works" ? `${styles.tab} ${styles.tabActive}` : styles.tab}
+            onClick={() => setActiveTab("works")}
           >
-            笔记
+            作品
           </button>
           <button
             type="button"
@@ -158,23 +167,24 @@ const UserPage = () => {
           </button>
         </div>
 
-        {activeTab === "blogs" ? (
-          blogs.length === 0 ? (
-            <EmptyState icon={<ChatIcon size={26} />} title="还没有发布笔记" description="这位雀友还没有分享探店体验" />
+        {activeTab === "works" ? <WorkTypeFilter value={workFilter} onChange={setWorkFilter} className={styles.workFilter} /> : null}
+        {activeTab === "works" ? (
+          works.length === 0 ? (
+            <EmptyState icon={<ChatIcon size={26} />} title="还没有发布作品" description="这位雀友还没有分享作品" />
           ) : (
-            <div className={styles.blogGrid}>
-              {blogs.map(blog => (
-                <article key={blog.id} className={styles.blogCard} onClick={() => navigate(`/blog/${blog.id}`)}>
-                  <div className={styles.blogImg}>
-                    <Thumb src={blog.coverUrl || (blog.images || "").split(",")[0]} alt={blog.title} kind="blog" />
+            <div className={styles.workGrid}>
+              {works.map(work => (
+                <article key={work.id} className={styles.workCard} onClick={() => navigate(`/works/${work.id}`)}>
+                  <div className={styles.workImg}>
+                    <WorkCover work={work} />
                   </div>
-                  <div className={styles.blogBody}>
-                    <b>{blog.title}</b>
-                    <span className={styles.blogMeta}>
-                      <LikeIcon size={12} /> {blog.liked}
-                      <StarIcon size={12} /> {blog.favorites}
-                      <ChatIcon size={12} /> {blog.comments}
-                      <i>{formatDate(blog.createTime)}</i>
+                  <div className={styles.workBody}>
+                    <b>{work.title}</b>
+                    <span className={styles.workMeta}>
+                      <LikeIcon size={12} /> {work.liked}
+                      <StarIcon size={12} /> {work.favorites}
+                      <ChatIcon size={12} /> {work.comments}
+                      <i>{formatDate(work.createTime)}</i>
                     </span>
                   </div>
                 </article>

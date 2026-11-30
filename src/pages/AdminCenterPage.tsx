@@ -266,6 +266,7 @@ const AdminCenterPage = () => {
 
   return (
     <AppLayout variant="cardless" header={header}>
+      <button type="button" className={styles.tab} onClick={() => navigate("/admin/works")}>作品审核</button>
       <section className={styles.tabs}>
         {tabs.map(tab => (
           <button

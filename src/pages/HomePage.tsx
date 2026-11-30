@@ -2,16 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import Avatar from "@/components/common/Avatar";
-import Thumb from "@/components/common/Thumb";
+import WorkCover from "@/components/common/WorkCover";
 import LikeButton from "@/components/common/LikeButton";
 import FavoriteButton from "@/components/common/FavoriteButton";
 import EmptyState from "@/components/common/EmptyState";
-import { blogService } from "@/services/blogService";
+import { workService } from "@/services/workService";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { BirdIcon, RefreshIcon } from "@/components/icons/Icon";
-import type { Blog } from "@/types";
+import type { Work } from "@/types";
 import styles from "./HomePage.module.css";
 
 const HomePage = () => {
@@ -19,29 +19,29 @@ const HomePage = () => {
   const toast = useToast();
   const { user, loading: authLoading } = useAuth();
 
-  const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [works, setWorks] = useState<Work[]>([]);
   const [current, setCurrent] = useState(1);
   const [loading, setLoading] = useState(false);
   const [finished, setFinished] = useState(false);
   const loadingRef = useRef(false);
 
-  // 查询最新笔记（/blog/hot?current=n）
+  // 查询最新作品（/works/hot?current=n）
   const loadMore = useCallback(async () => {
     if (loadingRef.current || finished) return;
     loadingRef.current = true;
     setLoading(true);
     try {
-      const data = await blogService.hot(current);
+      const data = await workService.hot(current);
       const items = data?.items ?? [];
       if (items.length === 0) {
         setFinished(true);
       } else {
-        setBlogs(prev => [...prev, ...items]);
+        setWorks(prev => [...prev, ...items]);
         setCurrent((data.page ?? current) + 1);
         setFinished(!data.hasMore);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "加载笔记失败");
+      toast.error(err instanceof Error ? err.message : "加载作品失败");
     } finally {
       loadingRef.current = false;
       setLoading(false);
@@ -55,8 +55,8 @@ const HomePage = () => {
 
   useInfiniteScroll(null, loadMore, { disabled: loading || finished });
 
-  const updateBlog = (id: number, patch: Partial<Blog>) => {
-    setBlogs(prev => prev.map(b => (b.id === id ? { ...b, ...patch } : b)));
+  const updateWork = (id: number, patch: Partial<Work>) => {
+    setWorks(prev => prev.map(b => (b.id === id ? { ...b, ...patch } : b)));
   };
 
   const handleUserClick = () => {
@@ -89,50 +89,50 @@ const HomePage = () => {
     <AppLayout header={header}>
       <section>
         <div className={styles.sectionHead}>
-          <h3>最新笔记</h3>
+          <h3>最新作品</h3>
           <button type="button" className={styles.refreshBtn} onClick={() => void loadMore()} title="刷新">
             <RefreshIcon size={16} />
           </button>
         </div>
-        {blogs.length === 0 && !loading ? (
-          <EmptyState title="还没有最新笔记" description="快去发布第一篇探店笔记吧" />
+        {works.length === 0 && !loading ? (
+          <EmptyState title="还没有最新作品" description="快去发布第一篇探店作品吧" />
         ) : (
           <div className={styles.waterfall}>
-            {blogs.map(blog => (
-              <article key={blog.id} className={styles.card}>
+            {works.map(work => (
+              <article key={work.id} className={styles.card}>
                 <button
                   type="button"
                   className={styles.cardImg}
-                  onClick={() => navigate(`/blog/${blog.id}`)}
+                  onClick={() => navigate(`/works/${work.id}`)}
                 >
-                  <Thumb src={blog.coverUrl || blog.images.split(",")[0]} alt={blog.title} kind="blog" />
+                  <WorkCover work={work} />
                 </button>
                 <div className={styles.cardBody}>
-                  <div className={styles.cardTitle} title={blog.title}>
-                    {blog.title}
+                  <div className={styles.cardTitle} title={work.title}>
+                    {work.title}
                   </div>
-                  {blog.description ? <div className={styles.cardDesc}>{blog.description}</div> : null}
+                  {work.description ? <div className={styles.cardDesc}>{work.description}</div> : null}
                   <div className={styles.cardFoot}>
                     <button
                       type="button"
                       className={styles.author}
-                      onClick={() => navigate(`/user/${blog.userId}`)}
+                      onClick={() => navigate(`/user/${work.userId}`)}
                     >
-                      <Avatar src={blog.icon} name={blog.name} size={24} />
-                      <span>{blog.name || `用户${blog.userId}`}</span>
+                      <Avatar src={work.icon} name={work.name} size={24} />
+                      <span>{work.name || `用户${work.userId}`}</span>
                     </button>
                     <div className={styles.actions}>
                       <LikeButton
-                        blogId={blog.id}
-                        liked={blog.liked}
-                        isLike={blog.isLike}
-                        onChanged={({ liked, isLike }) => updateBlog(blog.id, { liked, isLike })}
+                        workId={work.id}
+                        liked={work.liked}
+                        isLike={work.isLike}
+                        onChanged={({ liked, isLike }) => updateWork(work.id, { liked, isLike })}
                       />
                       <FavoriteButton
-                        blogId={blog.id}
-                        favorites={blog.favorites}
-                        faved={blog.faved}
-                        onChanged={({ favorites, faved }) => updateBlog(blog.id, { favorites, faved })}
+                        workId={work.id}
+                        favorites={work.favorites}
+                        faved={work.faved}
+                        onChanged={({ favorites, faved }) => updateWork(work.id, { favorites, faved })}
                       />
                     </div>
                   </div>
@@ -143,7 +143,7 @@ const HomePage = () => {
         )}
         <div className={styles.loadingRow}>
           {loading ? <span className={styles.loading}>加载中…</span> : null}
-          {finished && blogs.length > 0 ? <span className={styles.finished}>— 已经到底啦 —</span> : null}
+          {finished && works.length > 0 ? <span className={styles.finished}>— 已经到底啦 —</span> : null}
         </div>
       </section>
     </AppLayout>

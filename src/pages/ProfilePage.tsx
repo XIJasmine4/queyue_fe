@@ -4,11 +4,13 @@ import AppLayout from "@/components/layout/AppLayout";
 import PageHeader from "@/components/layout/PageHeader";
 import Avatar from "@/components/common/Avatar";
 import Thumb from "@/components/common/Thumb";
+import WorkCover from "@/components/common/WorkCover";
+import WorkTypeFilter from "@/components/common/WorkTypeFilter";
 import LikeButton from "@/components/common/LikeButton";
 import FavoriteButton from "@/components/common/FavoriteButton";
 import ProductFavoriteButton from "@/components/common/ProductFavoriteButton";
 import EmptyState from "@/components/common/EmptyState";
-import { blogService } from "@/services/blogService";
+import { workService } from "@/services/workService";
 import { productService } from "@/services/productService";
 import { userService } from "@/services/userService";
 import { followService } from "@/services/followService";
@@ -17,10 +19,10 @@ import { useToast } from "@/context/ToastContext";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { formatDate } from "@/utils/format";
 import { AddIcon, ChatIcon, ClockIcon, CloseIcon, EditIcon, LikeIcon, LocationIcon, LogoutIcon, RefreshIcon, StarIcon, UserIcon } from "@/components/icons/Icon";
-import type { Blog, Product, RelationCounts } from "@/types";
+import type { Work, WorkType, Product, RelationCounts } from "@/types";
 import styles from "./ProfilePage.module.css";
 
-type TabKey = "blogs" | "follow" | "favorites" | "productFavorites";
+type TabKey = "works" | "follow" | "favorites" | "productFavorites";
 
 const ProfilePage = () => {
   const navigate = useNavigate();
@@ -35,22 +37,23 @@ const ProfilePage = () => {
     refreshSignCount
   } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<TabKey>("blogs");
+  const [activeTab, setActiveTab] = useState<TabKey>("works");
   const [relationCounts, setRelationCounts] = useState<RelationCounts | null>(null);
 
-  // 我的笔记
-  const [blogs, setBlogs] = useState<Blog[]>([]);
-  const [blogsLoading, setBlogsLoading] = useState(false);
+  // 我的作品
+  const [works, setWorks] = useState<Work[]>([]);
+  const [workFilter, setWorkFilter] = useState<WorkType | "">("");
+  const [worksLoading, setWorksLoading] = useState(false);
 
   // 关注动态（滚动分页）
-  const [feed, setFeed] = useState<Blog[]>([]);
+  const [feed, setFeed] = useState<Work[]>([]);
   const [feedOffset, setFeedOffset] = useState(0);
   const [feedLastId, setFeedLastId] = useState(0);
   const [feedLoading, setFeedLoading] = useState(false);
   const [feedFinished, setFeedFinished] = useState(false);
 
   // 我的收藏（普通页码分页）
-  const [favoriteBlogs, setFavoriteBlogs] = useState<Blog[]>([]);
+  const [favoriteWorks, setFavoriteWorks] = useState<Work[]>([]);
   const [favoritePage, setFavoritePage] = useState(1);
   const [favoriteHasMore, setFavoriteHasMore] = useState(true);
   const [favoriteLoading, setFavoriteLoading] = useState(false);
@@ -128,18 +131,22 @@ const ProfilePage = () => {
     }
   }, [user]);
 
-  const loadMyBlogs = useCallback(async () => {
-    setBlogsLoading(true);
+  const loadMyWorks = useCallback(async (isCurrent: () => boolean) => {
+    setWorksLoading(true);
     try {
-      const data = await blogService.ofMe(1);
-      // 后端 /blog/of/me 不过滤状态，回收站里的（status=2）在前端过滤掉
-      setBlogs((data ?? []).filter(b => b.status !== 2));
+      const data = await workService.ofMe(1, workFilter || undefined);
+      if (!isCurrent()) return;
+      // 后端 /works/of/me 不过滤状态，回收站里的（status=2）在前端过滤掉
+      setWorks((data ?? []).filter(b => b.status !== 2));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "加载笔记失败");
+      if (isCurrent()) {
+        setWorks([]);
+        toast.error(err instanceof Error ? err.message : "加载作品失败");
+      }
     } finally {
-      setBlogsLoading(false);
+      if (isCurrent()) setWorksLoading(false);
     }
-  }, [toast]);
+  }, [toast, workFilter]);
 
   const handleSign = async () => {
     if (signLoading || signToday) return;
@@ -159,11 +166,17 @@ const ProfilePage = () => {
     if (!user) return;
     void loadInfo();
     void loadRelationCounts();
-    void loadMyBlogs();
     void refreshSignCount();
-  }, [user, loadInfo, loadRelationCounts, loadMyBlogs, refreshSignCount]);
+  }, [user, loadInfo, loadRelationCounts, refreshSignCount]);
 
-  // 关注动态：clear 时重置滚动分页参数（对应 hmdp 前端 queryBlogsOfFollow 逻辑）
+  useEffect(() => {
+    if (!user) return;
+    let current = true;
+    void loadMyWorks(() => current);
+    return () => { current = false; };
+  }, [user, loadMyWorks]);
+
+  // 关注动态：clear 时重置滚动分页参数（对应 hmdp 前端 queryWorksOfFollow 逻辑）
   const feedLoadingRef = useRef(false);
 
   const loadFeed = useCallback(
@@ -176,7 +189,7 @@ const ProfilePage = () => {
       try {
         const offset = clear ? 0 : feedOffset;
         const lastId = clear ? Date.now() + 1 : feedLastId || Date.now() + 1;
-        const data = await blogService.ofFollow({ offset, lastId });
+        const data = await workService.ofFollow({ offset, lastId });
         if (!data || !data.list || data.list.length === 0) {
           if (clear) setFeed([]);
           setFeedFinished(true);
@@ -209,12 +222,12 @@ const ProfilePage = () => {
         if (clear) favoriteRepairPageRef.current = null;
         const repairPage = clear ? null : favoriteRepairPageRef.current;
         const page = clear ? 1 : repairPage ?? favoritePage;
-        const data = await blogService.myFavorites(page);
+        const data = await workService.myFavorites(page);
         const items = data?.items ?? [];
-        setFavoriteBlogs(prev => {
+        setFavoriteWorks(prev => {
           const base = clear ? [] : prev;
-          const seen = new Set(base.map(blog => blog.id));
-          return [...base, ...items.filter(blog => !seen.has(blog.id))];
+          const seen = new Set(base.map(work => work.id));
+          return [...base, ...items.filter(work => !seen.has(work.id))];
         });
         setFavoritePage((data?.page ?? page) + 1);
         setFavoriteHasMore(Boolean(data?.hasMore));
@@ -280,7 +293,7 @@ const ProfilePage = () => {
     if (activeTab === "productFavorites") void loadProductFavorites(false);
   }, {
     disabled:
-      activeTab === "blogs" ||
+      activeTab === "works" ||
       (activeTab === "follow"
         ? feedLoading || feedFinished
         : activeTab === "favorites"
@@ -302,18 +315,18 @@ const ProfilePage = () => {
     }
   };
 
-  const updateFeedBlog = (id: number, patch: Partial<Blog>) => {
+  const updateFeedWork = (id: number, patch: Partial<Work>) => {
     setFeed(prev => prev.map(b => (b.id === id ? { ...b, ...patch } : b)));
   };
 
-  const updateFavoriteBlog = (id: number, patch: Partial<Blog>) => {
+  const updateFavoriteWork = (id: number, patch: Partial<Work>) => {
     if (patch.faved === false) {
       // 当前卡片保留到用户刷新；同时标记分页需要修复，避免后端列表收缩后 OFFSET 漏读一条。
       favoriteRepairPageRef.current = Math.max(1, favoritePage - 1);
-      setFavoriteBlogs(prev => prev.map(blog => (blog.id === id ? { ...blog, ...patch } : blog)));
+      setFavoriteWorks(prev => prev.map(work => (work.id === id ? { ...work, ...patch } : work)));
       return;
     }
-    setFavoriteBlogs(prev => prev.map(b => (b.id === id ? { ...b, ...patch } : b)));
+    setFavoriteWorks(prev => prev.map(b => (b.id === id ? { ...b, ...patch } : b)));
   };
 
   const updateFavoriteProduct = (id: number, patch: Partial<Product>) => {
@@ -387,7 +400,7 @@ const ProfilePage = () => {
       }
     />
   );
-  const visibleFeed = activeTab === "follow" ? feed : favoriteBlogs;
+  const visibleFeed = activeTab === "follow" ? feed : favoriteWorks;
   const visibleFeedLoading = activeTab === "follow" ? feedLoading : favoriteLoading || !favoriteLoaded;
   const visibleFeedFinished = activeTab === "follow" ? feedFinished : favoriteLoaded && !favoriteHasMore;
 
@@ -453,10 +466,10 @@ const ProfilePage = () => {
         <div className={styles.tabs}>
           <button
             type="button"
-            className={activeTab === "blogs" ? `${styles.tab} ${styles.tabActive}` : styles.tab}
-            onClick={() => setActiveTab("blogs")}
+            className={activeTab === "works" ? `${styles.tab} ${styles.tabActive}` : styles.tab}
+            onClick={() => setActiveTab("works")}
           >
-            笔记
+            作品
           </button>
           <button
             type="button"
@@ -470,7 +483,7 @@ const ProfilePage = () => {
             className={activeTab === "favorites" ? `${styles.tab} ${styles.tabActive}` : styles.tab}
             onClick={() => setActiveTab("favorites")}
           >
-            收藏笔记
+            收藏作品
           </button>
           <button
             type="button"
@@ -479,7 +492,7 @@ const ProfilePage = () => {
           >
             收藏商品
           </button>
-          {activeTab !== "blogs" ? (
+          {activeTab !== "works" ? (
             <button
               type="button"
               className={styles.refreshBtn}
@@ -500,51 +513,52 @@ const ProfilePage = () => {
           ) : null}
         </div>
 
-        {activeTab === "blogs" ? (
-          blogsLoading ? (
+        {activeTab === "works" ? <WorkTypeFilter value={workFilter} onChange={setWorkFilter} className={styles.workFilter} /> : null}
+        {activeTab === "works" ? (
+          worksLoading ? (
             <div className={styles.tip}>加载中…</div>
-          ) : blogs.length === 0 ? (
+          ) : works.length === 0 ? (
             <EmptyState
               icon={<EditIcon size={26} />}
-              title="还没有发布笔记"
+              title="还没有发布作品"
               description="记录一次探店，分享给更多人"
               action={
-                <button type="button" className={styles.goBtn} onClick={() => navigate("/blog/new")}>
-                  去发笔记
+                <button type="button" className={styles.goBtn} onClick={() => navigate("/works/new")}>
+                  去发作品
                 </button>
               }
             />
           ) : (
-            <div className={styles.blogList}>
-              {blogs.map(blog => (
-                <div key={blog.id} className={styles.blogRow}>
+            <div className={styles.workList}>
+              {works.map(work => (
+                <div key={work.id} className={styles.workRow}>
                 <button
                   type="button"
-                  className={styles.blogMain}
-                  onClick={() => navigate(`/blog/${blog.id}`)}
+                  className={styles.workMain}
+                  onClick={() => navigate(`/works/${work.id}`)}
                   >
-                    <div className={styles.blogThumb}>
-                      <Thumb src={blog.coverUrl || (blog.images || "").split(",")[0]} alt={blog.title} kind="blog" />
+                    <div className={styles.workThumb}>
+                      <WorkCover work={work} showVideoBadge={false} />
                     </div>
-                    <div className={styles.blogBody}>
-                      <span className={styles.blogTitleRow}>
-                        <b className={styles.blogTitle}>{blog.title}</b>
-                        {blog.status === 0 ? <span className={styles.draftBadge}>草稿</span> : null}
+                    <div className={styles.workBody}>
+                      <span className={styles.workTitleRow}>
+                        <b className={styles.workTitle}>{work.title}</b>
+                        {work.status !== 1 ? <span className={styles.draftBadge}>{work.status === 3 ? "待审核" : work.status === 4 ? "审核未通过" : "草稿"}</span> : null}
                       </span>
-                      <span className={styles.blogMeta}>
-                        <LikeIcon size={12} /> {blog.liked}
-                        <StarIcon size={12} /> {blog.favorites}
-                        <ChatIcon size={12} /> {blog.comments}
-                        <i>{formatDate(blog.createTime)}</i>
+                      <span className={styles.workMeta}>
+                        <LikeIcon size={12} /> {work.liked}
+                        <StarIcon size={12} /> {work.favorites}
+                        <ChatIcon size={12} /> {work.comments}
+                        <i>{formatDate(work.createTime)}</i>
                       </span>
                     </div>
                   </button>
-                  <div className={styles.blogActions}>
+                  <div className={styles.workActions}>
                     <button
                       type="button"
-                      className={styles.blogEdit}
-                      onClick={() => navigate(`/blog/new?id=${blog.id}`)}
-                      aria-label={`编辑笔记：${blog.title || "未命名笔记"}`}
+                      className={styles.workEdit}
+                      onClick={() => navigate(`/works/new?id=${work.id}`)}
+                      aria-label={`编辑作品：${work.title || "未命名作品"}`}
                       title="继续编辑"
                     >
                       编辑
@@ -600,8 +614,8 @@ const ProfilePage = () => {
         ) : visibleFeed.length === 0 && !visibleFeedLoading ? (
           <EmptyState
             icon={activeTab === "follow" ? <UserIcon size={26} /> : <StarIcon size={26} />}
-            title={activeTab === "follow" ? "还没有关注动态" : "还没有收藏笔记"}
-            description={activeTab === "follow" ? "去热门笔记看看，关注感兴趣的作者吧" : "看到喜欢的笔记就收藏起来吧"}
+            title={activeTab === "follow" ? "还没有关注动态" : "还没有收藏作品"}
+            description={activeTab === "follow" ? "去热门作品看看，关注感兴趣的作者吧" : "看到喜欢的作品就收藏起来吧"}
             action={
               <button type="button" className={styles.goBtn} onClick={() => navigate("/")}>
                 去首页逛逛
@@ -610,38 +624,38 @@ const ProfilePage = () => {
           />
         ) : (
           <div className={styles.feedList}>
-            {visibleFeed.map(blog => (
-              <article key={blog.id} className={styles.feedCard}>
+            {visibleFeed.map(work => (
+              <article key={work.id} className={styles.feedCard}>
                 <button
                   type="button"
                   className={styles.feedImg}
-                  onClick={() => navigate(`/blog/${blog.id}`)}
+                  onClick={() => navigate(`/works/${work.id}`)}
                 >
-                  <Thumb src={blog.coverUrl || (blog.images || "").split(",")[0]} alt={blog.title} kind="blog" />
+                  <WorkCover work={work} />
                 </button>
                 <div className={styles.feedBody}>
-                  <div className={styles.feedTitle}>{blog.title}</div>
+                  <div className={styles.feedTitle}>{work.title}</div>
                   <div className={styles.feedFoot}>
-                    <button type="button" className={styles.feedAuthor} onClick={() => navigate(`/user/${blog.userId}`)}>
-                      <Avatar src={blog.icon} name={blog.name} size={24} />
-                      <span>{blog.name || `用户${blog.userId}`}</span>
+                    <button type="button" className={styles.feedAuthor} onClick={() => navigate(`/user/${work.userId}`)}>
+                      <Avatar src={work.icon} name={work.name} size={24} />
+                      <span>{work.name || `用户${work.userId}`}</span>
                     </button>
                     <div className={styles.feedActions}>
                       <LikeButton
-                        blogId={blog.id}
-                        liked={blog.liked}
-                        isLike={blog.isLike}
+                        workId={work.id}
+                        liked={work.liked}
+                        isLike={work.isLike}
                         onChanged={patch => activeTab === "follow"
-                          ? updateFeedBlog(blog.id, patch)
-                          : updateFavoriteBlog(blog.id, patch)}
+                          ? updateFeedWork(work.id, patch)
+                          : updateFavoriteWork(work.id, patch)}
                       />
                       <FavoriteButton
-                        blogId={blog.id}
-                        favorites={blog.favorites}
-                        faved={blog.faved}
+                        workId={work.id}
+                        favorites={work.favorites}
+                        faved={work.faved}
                         onChanged={patch => activeTab === "follow"
-                          ? updateFeedBlog(blog.id, patch)
-                          : updateFavoriteBlog(blog.id, patch)}
+                          ? updateFeedWork(work.id, patch)
+                          : updateFavoriteWork(work.id, patch)}
                       />
                     </div>
                   </div>

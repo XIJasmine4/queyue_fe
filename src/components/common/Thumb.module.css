@@ -12,7 +12,7 @@
   color: rgba(69, 104, 59, 0.4);
 }
 
-.fallback.blog {
+.fallback.work {
   background: linear-gradient(135deg, var(--color-primary-soft), var(--color-yellow-soft));
 }
 

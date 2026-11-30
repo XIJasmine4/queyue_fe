@@ -1,0 +1,59 @@
+.panel,
+.upload {
+  display: grid;
+  gap: 14px;
+}
+
+.panel {
+  padding: 16px;
+  border: 1px solid var(--color-divider);
+  border-radius: 16px;
+  background: var(--color-surface-soft);
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.row progress {
+  width: 100%;
+  accent-color: var(--color-primary-strong);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.row button {
+  padding: 6px 12px;
+  border: 1px solid var(--color-primary);
+  border-radius: 10px;
+  color: var(--color-text-strong);
+  background: var(--color-primary-soft);
+  cursor: pointer;
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+.removeButton {
+  justify-self: start;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  color: var(--color-danger);
+  background: var(--color-surface, #fff);
+  font: inherit;
+  cursor: pointer;
+}
+
+.removeButton:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

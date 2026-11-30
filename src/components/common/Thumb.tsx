@@ -8,11 +8,11 @@ type ThumbProps = {
   alt?: string;
   className?: string;
   /** 占位图形样式 */
-  kind?: "blog" | "shop" | "user";
+  kind?: "work" | "shop" | "user";
 };
 
 /** 图片缩略图：加载失败时显示主题色占位块 */
-const Thumb = ({ src, alt = "", className = "", kind = "blog" }: ThumbProps) => {
+const Thumb = ({ src, alt = "", className = "", kind = "work" }: ThumbProps) => {
   const [failed, setFailed] = useState(false);
   const resolved = resolveImgUrl(src);
 

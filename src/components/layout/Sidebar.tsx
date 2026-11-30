@@ -5,7 +5,7 @@ import styles from "./Sidebar.module.css";
 const navItems = [
   { to: "/", label: "首页", Icon: HomeIcon },
   { to: "/shops", label: "雀探", Icon: LocationIcon },
-  { to: "/blog/new", label: "发笔记", Icon: AddIcon },
+  { to: "/works/new", label: "发作品", Icon: AddIcon },
   { to: "/messages", label: "消息", Icon: ChatIcon },
   { to: "/profile", label: "我的", Icon: UserIcon }
 ] as const;

@@ -1,19 +1,19 @@
 import { useState } from "react";
-import { blogService } from "@/services/blogService";
+import { workService } from "@/services/workService";
 import { useToast } from "@/context/ToastContext";
 import { useAuth } from "@/context/AuthContext";
 import { LikeIcon } from "@/components/icons/Icon";
 import styles from "./LikeButton.module.css";
 
 type LikeButtonProps = {
-  blogId: number;
+  workId: number;
   liked: number;
   isLike?: boolean;
   size?: "small" | "large";
-  onChanged?: (blog: { liked: number; isLike: boolean }) => void;
+  onChanged?: (work: { liked: number; isLike: boolean }) => void;
 };
 
-const LikeButton = ({ blogId, liked, isLike = false, size = "small", onChanged }: LikeButtonProps) => {
+const LikeButton = ({ workId, liked, isLike = false, size = "small", onChanged }: LikeButtonProps) => {
   const toast = useToast();
   const { user, loading } = useAuth();
   const [pending, setPending] = useState(false);
@@ -36,7 +36,7 @@ const LikeButton = ({ blogId, liked, isLike = false, size = "small", onChanged }
     setPendingTarget(target);
     setAnimation(target ? "like" : "unlike");
     try {
-      const res = target ? await blogService.like(blogId) : await blogService.unlike(blogId);
+      const res = target ? await workService.like(workId) : await workService.unlike(workId);
       onChanged?.({ liked: res.count, isLike: res.active });
     } catch (err) {
       setAnimation(null);

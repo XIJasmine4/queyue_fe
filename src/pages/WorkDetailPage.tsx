@@ -7,14 +7,15 @@ import FollowButton from "@/components/common/FollowButton";
 import LikeButton from "@/components/common/LikeButton";
 import FavoriteButton from "@/components/common/FavoriteButton";
 import EmptyState from "@/components/common/EmptyState";
-import { blogService } from "@/services/blogService";
+import { workService } from "@/services/workService";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { formatDateTime } from "@/utils/format";
 import { resolveImgUrl } from "@/utils/image";
 import { ChatIcon, ImageIcon, LeftIcon, RightIcon } from "@/components/icons/Icon";
-import type { Blog } from "@/types";
-import styles from "./BlogDetailPage.module.css";
+import type { Work } from "@/types";
+import WorkVideo from "@/components/common/WorkVideo";
+import styles from "./WorkDetailPage.module.css";
 
 const SlideImg = ({ src, alt }: { src: string; alt: string }) => {
   const [failed, setFailed] = useState(false);
@@ -49,35 +50,35 @@ const SlideImg = ({ src, alt }: { src: string; alt: string }) => {
   );
 };
 
-const BlogDetailPage = () => {
+const WorkDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const toast = useToast();
   const { user } = useAuth();
 
-  const [blog, setBlog] = useState<Blog | null>(null);
+  const [work, setWork] = useState<Work | null>(null);
   const [contentText, setContentText] = useState("");
   const [active, setActive] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
 
-  const blogId = Number(id);
+  const workId = Number(id);
 
-  const loadBlog = async (targetId: number) => {
+  const loadWork = async (targetId: number) => {
     try {
-      const data = await blogService.byId(targetId);
-      setBlog(data);
+      const data = await workService.byId(targetId);
+      setWork(data);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "加载笔记失败");
+      toast.error(err instanceof Error ? err.message : "加载作品失败");
     }
   };
 
   useEffect(() => {
-    if (!blog?.contentUrl) {
+    if (!work?.contentUrl) {
       setContentText("");
       return;
     }
     let cancelled = false;
-    fetch(blog.contentUrl)
+    fetch(work.contentUrl)
       .then(r => (r.ok ? r.text() : Promise.reject(new Error("正文加载失败"))))
       .then(text => {
         if (!cancelled) setContentText(text);
@@ -88,16 +89,16 @@ const BlogDetailPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [blog?.contentUrl]);
+  }, [work?.contentUrl]);
 
   useEffect(() => {
-    if (!blogId) return;
-    void loadBlog(blogId);
+    if (!workId) return;
+    void loadWork(workId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [blogId]);
+  }, [workId]);
 
-  const images = (blog?.images || "").split(",").filter(Boolean);
-  const displayImages = images.length > 0 ? images : blog?.coverUrl ? [blog.coverUrl] : [];
+  const images = (work?.images || "").split(",").filter(Boolean);
+  const displayImages = images.length > 0 ? images : work?.coverUrl ? [work.coverUrl] : [];
 
   const handleCarouselScroll = () => {
     const el = carouselRef.current;
@@ -113,27 +114,31 @@ const BlogDetailPage = () => {
     el.scrollBy({ left: dir * width, behavior: "smooth" });
   };
 
-  const patchBlog = (patch: Partial<Blog>) => {
-    setBlog(prev => (prev ? { ...prev, ...patch } : prev));
+  const patchWork = (patch: Partial<Work>) => {
+    setWork(prev => (prev ? { ...prev, ...patch } : prev));
   };
 
-  const isSelf = !!user && !!blog && user.id === blog.userId;
+  const isSelf = !!user && !!work && user.id === work.userId;
 
-  const header = <PageHeader title="笔记详情" back />;
+  const header = <PageHeader title="作品详情" back />;
 
   return (
     <AppLayout variant="cardless" header={header}>
-      {!blog ? (
-        <EmptyState icon={<ChatIcon size={28} />} title="笔记不存在" description="该笔记可能已删除" />
+      {!work ? (
+        <EmptyState icon={<ChatIcon size={28} />} title="作品不存在" description="该作品可能已删除" />
       ) : (
         <div className={styles.detailLayout}>
           <div className={`${styles.imagePane} ${displayImages.length > 0 ? styles.imagePaneDark : ""}`}>
-            {displayImages.length > 0 ? (
+            {work.workType === "VIDEO" ? (
+              work.videoUrl ? <WorkVideo workId={work.id} src={work.videoUrl} poster={work.coverUrl} /> : (
+                <EmptyState title="暂无视频" description="上传完成后可以播放" />
+              )
+            ) : displayImages.length > 0 ? (
               <>
                 <div className={styles.carousel} ref={carouselRef} onScroll={handleCarouselScroll}>
                   {displayImages.map((img, i) => (
                     <div key={i} className={styles.slide}>
-                      <SlideImg src={img} alt={`${blog.title} 图${i + 1}`} />
+                      <SlideImg src={img} alt={`${work.title} 图${i + 1}`} />
                     </div>
                   ))}
                 </div>
@@ -154,7 +159,7 @@ const BlogDetailPage = () => {
                 ) : null}
               </>
             ) : (
-              <EmptyState icon={<ChatIcon size={28} />} title="暂无图片" description="这篇笔记没有配图" />
+              <EmptyState icon={<ChatIcon size={28} />} title="暂无图片" description="这篇作品没有配图" />
             )}
           </div>
 
@@ -163,19 +168,19 @@ const BlogDetailPage = () => {
               <button
                 type="button"
                 className={styles.author}
-                onClick={() => navigate(isSelf ? "/profile" : `/user/${blog.userId}`)}
+                onClick={() => navigate(isSelf ? "/profile" : `/user/${work.userId}`)}
               >
-                <Avatar src={blog.icon} name={blog.name} size={46} />
+                <Avatar src={work.icon} name={work.name} size={46} />
                 <span className={styles.authorText}>
-                  <b>{blog.name || `用户${blog.userId}`}</b>
-                  <i>发布于 {formatDateTime(blog.createTime)}</i>
+                  <b>{work.name || `用户${work.userId}`}</b>
+                  <i>发布于 {formatDateTime(work.createTime)}</i>
                 </span>
               </button>
-              {!isSelf ? <FollowButton userId={blog.userId} initial={blog.followed ?? false} /> : null}
+              {!isSelf ? <FollowButton userId={work.userId} initial={work.followed ?? false} /> : null}
             </div>
 
-            {blog.title ? <h2 className={styles.title}>{blog.title}</h2> : null}
-            <div className={styles.content}>{contentText}</div>
+            {work.title ? <h2 className={styles.title}>{work.title}</h2> : null}
+            <div className={styles.content}>{work.workType === "VIDEO" ? work.description : contentText}</div>
 
             <div className={styles.commentsBlock}>
               <div className={styles.sectionTitle}>
@@ -191,22 +196,22 @@ const BlogDetailPage = () => {
               />
             </div>
 
-            <div className={styles.likeBox}>
+            {work.status === 1 ? <div className={styles.likeBox}>
               <LikeButton
-                blogId={blog.id}
-                liked={blog.liked}
-                isLike={blog.isLike}
+                workId={work.id}
+                liked={work.liked}
+                isLike={work.isLike}
                 size="large"
-                onChanged={({ liked, isLike }) => patchBlog({ liked, isLike })}
+                onChanged={({ liked, isLike }) => patchWork({ liked, isLike })}
               />
               <FavoriteButton
-                blogId={blog.id}
-                favorites={blog.favorites}
-                faved={blog.faved}
+                workId={work.id}
+                favorites={work.favorites}
+                faved={work.faved}
                 size="large"
-                onChanged={({ favorites, faved }) => patchBlog({ favorites, faved })}
+                onChanged={({ favorites, faved }) => patchWork({ favorites, faved })}
               />
-            </div>
+            </div> : null}
           </div>
         </div>
       )}
@@ -214,4 +219,4 @@ const BlogDetailPage = () => {
   );
 };
 
-export default BlogDetailPage;
+export default WorkDetailPage;

@@ -262,13 +262,13 @@
   box-shadow: 0 10px 22px rgba(165, 223, 135, 0.24);
 }
 
-.blogList {
+.workList {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.blogRow {
+.workRow {
   display: flex;
   gap: 6px;
   padding: 12px;
@@ -278,12 +278,12 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.blogRow:hover {
+.workRow:hover {
   border-color: rgba(165, 223, 135, 0.4);
   box-shadow: 0 8px 20px rgba(165, 223, 135, 0.1);
 }
 
-.blogMain {
+.workMain {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -298,7 +298,7 @@
   cursor: pointer;
 }
 
-.blogActions {
+.workActions {
   flex: none;
   display: flex;
   align-items: center;
@@ -307,7 +307,7 @@
   align-self: center;
 }
 
-.blogEdit {
+.workEdit {
   min-width: 42px;
   min-height: 30px;
   padding: 5px 9px;
@@ -321,23 +321,23 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.blogEdit {
+.workEdit {
   border: 1px solid rgba(116, 178, 83, 0.38);
   background: rgba(255, 255, 255, 0.72);
   color: var(--color-primary-strong);
 }
 
-.blogEdit:hover:not(:disabled) {
+.workEdit:hover:not(:disabled) {
   background: var(--color-primary-soft);
   color: var(--color-primary-strong);
 }
 
-.blogEdit:disabled {
+.workEdit:disabled {
   opacity: 0.55;
   cursor: default;
 }
 
-.blogThumb {
+.workThumb {
   flex: none;
   width: 96px;
   height: 72px;
@@ -345,11 +345,11 @@
   overflow: hidden;
 }
 
-.blogThumb > * {
+.workThumb > * {
   height: 100%;
 }
 
-.blogBody {
+.workBody {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -357,14 +357,14 @@
   gap: 8px;
 }
 
-.blogTitleRow {
+.workTitleRow {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
 
-.blogTitle {
+.workTitle {
   font-size: 14px;
   color: var(--color-text-strong);
   display: -webkit-box;
@@ -383,7 +383,7 @@
   font-weight: 700;
 }
 
-.blogMeta {
+.workMeta {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -392,7 +392,7 @@
   color: var(--color-text-muted);
 }
 
-.blogMeta i {
+.workMeta i {
   margin-left: auto;
   font-style: normal;
 }
@@ -607,4 +607,26 @@
   .signRight {
     align-items: center;
   }
+}
+
+.workFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.workFilter button {
+  padding: 5px 12px;
+  border: 1px solid var(--color-divider);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.workFilter button[aria-pressed="true"] {
+  color: var(--color-text-strong);
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }

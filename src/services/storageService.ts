@@ -16,7 +16,6 @@ export type ConfirmedObject = {
 
 /** 确认提交请求（把临时区对象搬入正式区） */
 export type ConfirmRequest = {
-  postId: string;
   imageKeys: string[];
   coverKey?: string;
   contentKey?: string;
@@ -31,11 +30,11 @@ export type ConfirmResponse = {
 
 /** OSS 对象存储（预签名直传，文件不经过后端） */
 export const storageService = {
-  /** 获取预签名 PUT 地址（需先建草稿拿到 postId） */
-  presign: (scene: string, postId: string, contentType: string, ext: string) =>
-    apiFetch<PresignInfo>("/storage/presign", {
+  /** 获取预签名 PUT 地址（按作品 ID 签名） */
+  presign: (scene: "work_cover" | "work_image" | "work_content", workId: number, contentType: string, ext: string) =>
+    apiFetch<PresignInfo>(`/works/${workId}/media/presign`, {
       method: "POST",
-      body: { scene, postId, contentType, ext }
+      body: { scene, contentType, ext }
     }),
 
   /** 浏览器直传 OSS（带签名时约定的 headers，如 Content-Type） */
@@ -56,9 +55,9 @@ export const storageService = {
     }
   },
 
-  /** 确认提交：把临时区（unconfirmed/）对象搬入正式区（blogs/），返回正式引用 */
-  confirm: (payload: ConfirmRequest) =>
-    apiFetch<ConfirmResponse>("/storage/confirm", {
+  /** 确认提交：把临时区（unconfirmed/）对象搬入正式区（works/），返回正式引用 */
+  confirm: (workId: number, payload: ConfirmRequest) =>
+    apiFetch<ConfirmResponse>(`/works/${workId}/media/confirm`, {
       method: "POST",
       body: payload
     }),

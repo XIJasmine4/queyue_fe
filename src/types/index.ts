@@ -187,10 +187,14 @@ export interface SeckillVoucherCreatePayload {
 }
 
 /** 探店笔记 */
-export interface Blog {
+export type WorkType = "IMAGE_TEXT" | "VIDEO";
+
+export interface Work {
+  workType: WorkType;
+  videoUrl?: string | null;
   id: number;
   userId: number;
-  /** 作者昵称（/blog/hot、/blog/{id} 返回） */
+  /** 作者昵称（作品列表和详情返回） */
   icon?: string;
   name?: string;
   /** 当前登录用户是否点赞（未登录时后端不返回） */
@@ -202,7 +206,7 @@ export interface Blog {
   /** 摘要/简述（热门笔记卡片展示） */
   description?: string;
   /** 图片 URL 列表，逗号分隔 */
-  images: string;
+  images?: string | null;
   /** 封面 URL（OSS） */
   coverUrl?: string;
   /** 正文 OSS 对象键 */
@@ -220,7 +224,7 @@ export interface Blog {
 }
 
 export interface CounterActionResult {
-  blogId: number;
+  workId: number;
   active: boolean;
   changed: boolean;
   count: number;
@@ -329,14 +333,14 @@ export interface Voucher {
 
 /** 关注流分页返回（滚动分页） */
 export interface ScrollResult {
-  list: Blog[];
+  list: Work[];
   minTime: number;
   offset: number;
 }
 
 /** 普通页码分页返回（我的收藏等接口） */
 export interface FeedPageResponse {
-  items: Blog[];
+  items: Work[];
   page: number;
   size: number;
   hasMore: boolean;

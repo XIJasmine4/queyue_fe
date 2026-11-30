@@ -7,8 +7,8 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ProductListPage from "./pages/ProductListPage";
 import ShopDetailPage from "./pages/ShopDetailPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
-import BlogDetailPage from "./pages/BlogDetailPage";
-import BlogEditPage from "./pages/BlogEditPage";
+import WorkDetailPage from "./pages/WorkDetailPage";
+import WorkEditPage from "./pages/WorkEditPage";
 import MessagesPage from "./pages/MessagesPage";
 import ProfilePage from "./pages/ProfilePage";
 import EditProfilePage from "./pages/EditProfilePage";
@@ -16,6 +16,7 @@ import RecycleBinPage from "./pages/RecycleBinPage";
 import UserPage from "./pages/UserPage";
 import RelationListPage from "./pages/RelationListPage";
 import MerchantCenterPage from "./pages/MerchantCenterPage";
+import WorkReviewPage from "./pages/WorkReviewPage";
 import AdminCenterPage from "./pages/AdminCenterPage";
 
 /** 路由切换时立即回到页面顶部，避免保留旧滚动位置导致页面跳动 */
@@ -39,8 +40,8 @@ function App() {
         <Route path="/shops" element={<ProductListPage />} />
         <Route path="/shop/:id" element={<ShopDetailPage />} />
         <Route path="/product/:id" element={<ProductDetailPage />} />
-        <Route path="/blog/:id" element={<BlogDetailPage />} />
-        <Route path="/blog/new" element={<BlogEditPage />} />
+        <Route path="/works/:id" element={<WorkDetailPage />} />
+        <Route path="/works/new" element={<WorkEditPage />} />
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/edit" element={<EditProfilePage />} />
@@ -49,6 +50,7 @@ function App() {
         <Route path="/user/:id/following" element={<RelationListPage mode="following" />} />
         <Route path="/user/:id/followers" element={<RelationListPage mode="followers" />} />
         <Route path="/merchant" element={<MerchantCenterPage />} />
+        <Route path="/admin/works" element={<WorkReviewPage />} />
         <Route path="/admin" element={<AdminCenterPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
